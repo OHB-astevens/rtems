@@ -234,7 +234,10 @@ SECTIONS
   PROVIDE(_end = bss.end);
 
   .noinit (NOLOAD) : {
-    *(SORT_BY_NAME (SORT_BY_ALIGNMENT (.noinit*)))
+    *(.noinit.rtems.begin)
+    *(SORT_BY_ALIGNMENT (.noinit.rtems.content*))
+    *(.noinit.rtems.end)
+    *(SORT_BY_ALIGNMENT (SORT_BY_NAME (.noinit*)))
   }
 
   .rtemsstack (NOLOAD) : {
