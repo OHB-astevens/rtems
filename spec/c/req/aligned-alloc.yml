@@ -1,0 +1,459 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/aligned-alloc
+- role: requirement-refinement
+  uid: /score/heap/req/disjoint
+post-conditions:
+- name: Status
+  states:
+  - name: Block
+    test-code: |
+      T_not_null( ctx->ptr );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/aligned-alloc:/name} shall be the
+      begin address of a ${/score/heap/glossary/used-block:/term} of the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: 'Null'
+    test-code: |
+      T_null( ctx->ptr );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/aligned-alloc:/name} shall be
+      equal to ${../if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Errno
+  states:
+  - name: Nop
+    test-code: |
+      T_eq_int( ctx->errno_value, ERRNO_SENTINEL );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall not be changed by the
+      ${../if/aligned-alloc:/name} call.
+  - name: EINVAL
+    test-code: |
+      T_eq_int( ctx->errno_value, EINVAL );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be equal to
+      ${/c/errno/if/einval:/name}.
+  - name: ENOMEM
+    test-code: |
+      T_eq_int( ctx->errno_value, ENOMEM );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be equal to
+      ${/c/errno/if/enomem:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Alignment
+  states:
+  - name: Valid
+    test-code: |
+      T_eq_uptr( (uintptr_t) ctx->ptr % ctx->alignment, 0 );
+    text: |
+      The begin address of the ${/score/heap/glossary/used-block:/term} shall be an
+      integral multiple of the ${../if/aligned-alloc:/params[0]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: Size
+  states:
+  - name: Valid
+    test-code: |
+      T_true( _RBHeap_Size_of_block( &_Malloc_Heap, ctx->ptr, &size ) );
+      T_ge_uptr( size, ctx->size );
+    text: |
+      The size of the ${/score/heap/glossary/used-block:/term} shall be greater than
+      or equal to the ${../if/aligned-alloc:/params[1]/name} parameter.
+  test-epilogue: null
+  test-prologue: |
+    uintptr_t size;
+- name: Heap
+  states:
+  - name: Allocated
+    test-code: |
+      T_eq_u32( ctx->after.used_blocks, ctx->before.used_blocks + 1 );
+    text: |
+      The ${/score/heap/glossary/c-program-heap:/term} shall have one more
+      ${/score/heap/glossary/used-block:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u32( ctx->after.used_blocks, ctx->before.used_blocks );
+      T_eq_u32( ctx->after.free_blocks, ctx->before.free_blocks );
+      T_eq_uptr( ctx->after.free_size, ctx->before.free_size );
+    text: |
+      The ${/score/heap/glossary/used-block:/plural} and the
+      ${/score/heap/glossary/free-block:/plural} of the
+      ${/score/heap/glossary/c-program-heap:/term} shall not be changed by the
+      ${../if/aligned-alloc:/name} call.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Alignment
+  states:
+  - name: Zero
+    test-code: |
+      ctx->alignment = 0;
+    text: |
+      While the ${../if/aligned-alloc:/params[0]/name} parameter is equal to zero.
+  - name: NotPower2
+    representatives:
+    - name: Three
+      test-code: |
+        ctx->alignment = 3;
+    - name: PointerPlusOne
+      test-code: |
+        ctx->alignment = sizeof( void * ) + 1;
+    - name: HeapPlusOne
+      test-code: |
+        ctx->alignment = RBHEAP_ALIGNMENT + 1;
+    - name: TwiceHeapMinusOne
+      test-code: |
+        ctx->alignment = 2 * RBHEAP_ALIGNMENT - 1;
+    - name: SizeMax
+      test-code: |
+        ctx->alignment = SIZE_MAX;
+    test-code: null
+    text: |
+      While the ${../if/aligned-alloc:/params[0]/name} parameter is not equal to
+      zero, while the ${../if/aligned-alloc:/params[0]/name} parameter is not a power
+      of two.
+  - name: Power2
+    representatives:
+    - name: One
+      test-code: |
+        ctx->alignment = 1;
+    - name: Two
+      test-code: |
+        ctx->alignment = 2;
+    - name: Pointer
+      test-code: |
+        ctx->alignment = sizeof( void * );
+    - name: Heap
+      test-code: |
+        ctx->alignment = RBHEAP_ALIGNMENT;
+    - name: TwiceHeap
+      test-code: |
+        ctx->alignment = 2 * RBHEAP_ALIGNMENT;
+    - name: Slab
+      test-code: |
+        ctx->alignment = RBHEAP_SLAB_SIZE;
+    test-code: null
+    text: |
+      While the ${../if/aligned-alloc:/params[0]/name} parameter is a power of two.
+  test-epilogue: null
+  test-prologue: null
+- name: Size
+  states:
+  - name: Zero
+    test-code: |
+      ctx->size = 0;
+    text: |
+      While the ${../if/aligned-alloc:/params[1]/name} parameter is equal to zero.
+  - name: NonZero
+    representatives:
+    - name: One
+      test-code: |
+        ctx->size = 1;
+    - name: MinMinusOne
+      test-code: |
+        ctx->size = RBHEAP_MIN_SIZE - 1;
+    - name: Min
+      test-code: |
+        ctx->size = RBHEAP_MIN_SIZE;
+    - name: MinPlusOne
+      test-code: |
+        ctx->size = RBHEAP_MIN_SIZE + 1;
+    - name: UnitMinusOne
+      test-code: |
+        ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT - 1;
+    - name: Unit
+      test-code: |
+        ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT;
+    - name: UnitPlusOne
+      test-code: |
+        ctx->size = RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT + 1;
+    - name: Slab
+      test-code: |
+        ctx->size = RBHEAP_SLAB_SIZE;
+    - name: Max
+      test-code: |
+        ctx->size = RBHEAP_MAX_SIZE;
+    - name: AboveMax
+      test-code: |
+        ctx->size = RBHEAP_MAX_SIZE + 1;
+    - name: SizeMax
+      test-code: |
+        ctx->size = SIZE_MAX;
+    test-code: null
+    text: |
+      While the ${../if/aligned-alloc:/params[1]/name} parameter is not equal to
+      zero.
+  test-epilogue: null
+  test-prologue: null
+- name: Fit
+  states:
+  - name: 'Yes'
+    representatives:
+    - name: Empty
+      test-code: |
+        if ( ctx->size > HeapGetLargestAllocatableSize( &_Malloc_Heap ) ) {
+          ${.:skip}
+        }
+    - name: Exact
+      test-code: |
+        if ( ctx->size > HeapGetLargestAllocatableSize( &_Malloc_Heap ) ) {
+          ${.:skip}
+        } else {
+          HeapLeaveFreeBlock(
+            &_Malloc_Heap,
+            ctx->size,
+            HeapFitAlignment( ctx->alignment )
+          );
+        }
+    test-code: null
+    text: |
+      While the ${/score/heap/glossary/c-program-heap:/term} has a
+      ${/score/heap/glossary/free-block:/term} which satisfies the request.
+  - name: 'No'
+    representatives:
+    - name: Exhausted
+      test-code: |
+        HeapExhaust( &_Malloc_Heap );
+    - name: Short
+      test-code: |
+        if (
+          ctx->size >= RBHEAP_MIN_SIZE + RBHEAP_ALIGNMENT &&
+          ctx->size <= HeapGetLargestAllocatableSize( &_Malloc_Heap )
+        ) {
+          HeapLeaveFreeBlock(
+            &_Malloc_Heap,
+            ctx->size - RBHEAP_ALIGNMENT,
+            HeapFitAlignment( ctx->alignment )
+          );
+        } else {
+          HeapExhaust( &_Malloc_Heap );
+        }
+    test-code: null
+    text: |
+      While the ${/score/heap/glossary/c-program-heap:/term} has no
+      ${/score/heap/glossary/free-block:/term} which satisfies the request.
+  test-epilogue: null
+  test-prologue: null
+- name: Context
+  states:
+  - name: Static
+    test-code: |
+      ctx->call_context = HEAP_CALL_STATIC;
+    text: |
+      While the function is called from within system initialization context, while
+      the system initialization did not initialize the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: SysInit
+    test-code: |
+      ctx->call_context = HEAP_CALL_SYSINIT;
+    text: |
+      While the function is called from within system initialization context, while
+      the system initialization initialized the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: Task
+    test-code: |
+      ctx->call_context = HEAP_CALL_TASK;
+    text: |
+      While the function is called from within task context.
+  - name: Isr
+    test-code: |
+      ctx->call_context = HEAP_CALL_ISR;
+    text: |
+      While the function is called from within interrupt context.
+  - name: Fatal
+    test-code: |
+      ctx->call_context = HEAP_CALL_FATAL;
+    text: |
+      While the function is called from within fatal context.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  The ${/score/heap/glossary/c-program-heap:/term} returns ${../if/null:/name}
+  for a request of size zero. Each valid alignment is a power of two, so zero is
+  no valid alignment.
+
+  Dimension Alignment covers the ${../if/aligned-alloc:/params[0]/name}
+  parameter, 3 states.
+
+  Dimension Fit covers the free blocks of the
+  ${/score/heap/glossary/c-program-heap:/term}, 2 states.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  HeapCallInContext( ctx->call_context, CallAction, ctx );
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member contains the heap of the test.
+  description: null
+  member: |
+    HeapContext heap
+- brief: |
+    This member contains the snapshot of the heap before the call.
+  description: null
+  member: |
+    HeapSnapshot before
+- brief: |
+    This member contains the snapshot of the heap after the call.
+  description: null
+  member: |
+    HeapSnapshot after
+- brief: |
+    This member contains the ${/glossary/returnvalue:/term} of the
+    ${../if/aligned-alloc:/name} call.
+  description: null
+  member: |
+    void *ptr
+- brief: |
+    This member contains the value of ${/c/errno/if/errno:/name} after the
+    ${../if/aligned-alloc:/name} call.
+  description: null
+  member: |
+    int errno_value
+- brief: |
+    This member specifies the ${../if/aligned-alloc:/params[0]/name} parameter
+    value.
+  description: null
+  member: |
+    size_t alignment
+- brief: |
+    This member specifies the ${../if/aligned-alloc:/params[1]/name} parameter
+    value.
+  description: null
+  member: |
+    size_t size
+- brief: |
+    This member specifies the calling context of the call.
+  description: null
+  member: |
+    HeapCallContext call_context
+test-context-support: |
+  #define ERRNO_SENTINEL -1
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- stdint.h
+- stdlib.h
+test-local-includes:
+- tx-heap.h
+test-prepare: |
+  HeapReset( &ctx->heap );
+test-setup:
+  brief: null
+  code: |
+    HeapInstall( &ctx->heap );
+  description: null
+test-stop: null
+test-support: |
+  static void CallAction( void *arg )
+  {
+    ${.:/test-context-type} *ctx;
+
+    ctx = arg;
+    HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
+    errno = ERRNO_SENTINEL;
+    ctx->ptr = aligned_alloc( ctx->alignment, ctx->size );
+    ctx->errno_value = errno;
+    HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
+  }
+test-target: testsuites/validation/tc-mem-aligned-alloc.c
+test-teardown:
+  brief: null
+  code: |
+    HeapRestore( &ctx->heap );
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status: 'Null'
+    Errno: EINVAL
+    Alignment: N/A
+    Size: N/A
+    Heap: Nop
+  pre-conditions:
+    Alignment:
+    - Zero
+    - NotPower2
+    Size: all
+    Fit: all
+    Context: all
+- enabled-by: true
+  post-conditions:
+    Status: 'Null'
+    Errno: Nop
+    Alignment: N/A
+    Size: N/A
+    Heap: Nop
+  pre-conditions:
+    Alignment:
+    - Power2
+    Size:
+    - Zero
+    Fit: all
+    Context: all
+- enabled-by: true
+  post-conditions:
+    Status: Block
+    Errno: Nop
+    Alignment: Valid
+    Size: Valid
+    Heap: Allocated
+  pre-conditions:
+    Alignment:
+    - Power2
+    Size:
+    - NonZero
+    Fit:
+    - 'Yes'
+    Context:
+    - SysInit
+    - Task
+    - Isr
+    - Fatal
+- enabled-by: true
+  post-conditions:
+    Status: 'Null'
+    Errno: ENOMEM
+    Alignment: N/A
+    Size: N/A
+    Heap: Nop
+  pre-conditions:
+    Alignment:
+    - Power2
+    Size:
+    - NonZero
+    Fit:
+    - 'No'
+    Context:
+    - SysInit
+    - Task
+    - Isr
+    - Fatal
+- enabled-by: true
+  post-conditions:
+    Status: 'Null'
+    Errno: ENOMEM
+    Alignment: N/A
+    Size: N/A
+    Heap: Nop
+  pre-conditions:
+    Alignment:
+    - Power2
+    Size:
+    - NonZero
+    Fit: all
+    Context:
+    - Static
+type: requirement
