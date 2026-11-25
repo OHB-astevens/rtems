@@ -123,6 +123,7 @@ actions:
     - unlimited
     - unlink
     - utf8proc01
+    - validation-heap-0
     - vfork
     - wait
     - waitpid

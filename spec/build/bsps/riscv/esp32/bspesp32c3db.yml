@@ -18,5 +18,7 @@ links:
   uid: ../../opto2
 - role: build-dependency
   uid: grp
+- role: build-dependency
+  uid: tstesp32c3db
 source: []
 type: build

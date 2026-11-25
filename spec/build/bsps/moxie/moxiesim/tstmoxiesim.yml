@@ -65,6 +65,7 @@ actions:
     - unit-no-clock-0
     - validation-0
     - validation-1
+    - validation-heap-0
     - validation-intr
     - validation-no-clock-0
     - validation-no-clock-1
