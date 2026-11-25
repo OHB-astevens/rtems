@@ -38,8 +38,9 @@
 #include "config.h"
 #endif
 
+#include "malloc_p.h"
+
 #include <rtems/malloc.h>
-#include <rtems/score/rbheap.h>
 #include <rtems/sysinit.h>
 #include <rtems/score/wkspacedata.h>
 

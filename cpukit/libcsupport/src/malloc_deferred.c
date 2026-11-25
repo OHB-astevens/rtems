@@ -48,21 +48,40 @@
 
 #include "malloc_p.h"
 
-void *rtems_heap_allocate_aligned_with_boundary(
+static void *_Malloc_Allocate(
   size_t    size,
   uintptr_t alignment,
-  uintptr_t boundary
+  uintptr_t boundary,
+  bool      bound
 )
 {
   RBHeap_Control *heap = &_Malloc_Heap;
   void           *p;
+  size_t          heap_size;
 
-  p = _RBHeap_Allocate_aligned_with_boundary(
-    heap,
-    size,
-    alignment,
-    boundary
-  );
+  heap_size = size;
+  p = NULL;
+
+#if defined( RTEMS_SMP )
+  if ( bound && alignment == 0 && boundary == 0 ) {
+    p = _RBHeap_Allocate_from_processor( heap, size );
+
+    if ( p == NULL ) {
+      heap_size = _RBHeap_Round_for_processor( heap, size );
+    }
+  }
+#else
+  (void) bound;
+#endif
+
+  if ( p == NULL ) {
+    p = _RBHeap_Allocate_aligned_with_boundary(
+      heap,
+      heap_size,
+      alignment,
+      boundary
+    );
+  }
 
   if ( p == NULL && alignment == 0 && boundary == 0 ) {
     p = ( *rtems_malloc_extend_handler )( heap, size );
@@ -76,6 +95,24 @@ void *rtems_heap_allocate_aligned_with_boundary(
   }
 
   return p;
+}
+
+void *rtems_heap_allocate_aligned_with_boundary(
+  size_t    size,
+  uintptr_t alignment,
+  uintptr_t boundary
+)
+{
+  return _Malloc_Allocate( size, alignment, boundary, true );
+}
+
+void *_Malloc_Allocate_unbound( size_t size )
+{
+  if ( size == 0 ) {
+    return NULL;
+  }
+
+  return _Malloc_Allocate( size, 0, 0, false );
 }
 
 void *rtems_malloc( size_t size )

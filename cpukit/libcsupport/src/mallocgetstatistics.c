@@ -48,15 +48,40 @@
 
 int malloc_get_statistics( rtems_heap_statistics *stats )
 {
-  Heap_Statistics heap_stats;
+  Heap_Information_block info;
 
   if ( stats == NULL ) {
     return EINVAL;
   }
 
-  _RBHeap_Get_statistics( &_Malloc_Heap, &heap_stats );
+  memset( &info, 0, sizeof( info ) );
+  _RBHeap_Get_statistics( &_Malloc_Heap, &info.Stats );
+  info.Used.number = info.Stats.used_blocks;
+  info.Free.number = info.Stats.free_blocks;
+  info.Free.total = info.Stats.free_size;
+
+  /*
+   * The blocks in the processor bins are free for the caller.  The heap frees
+   * the slabs which their entries keep, when the bins return them.
+   */
+#if defined( RTEMS_SMP )
+  if ( _RBHeap_Has_processor_blocks( &_Malloc_Heap ) ) {
+    uintptr_t bin_blocks;
+
+    _RBHeap_Get_processor_information( &_Malloc_Heap, &info );
+    bin_blocks = info.Free.number - info.Stats.free_blocks;
+    info.Free.total += _RBHeap_Get_releasable_size(
+      &_Malloc_Heap,
+      bin_blocks
+    );
+  }
+#endif
+
+  info.Stats.free_size = info.Free.total;
+  info.Stats.free_blocks = (uint32_t) info.Free.number;
+  info.Stats.used_blocks = (uint32_t) info.Used.number;
   _RTEMS_Convert_heap_statistics(
-    &heap_stats,
+    &info.Stats,
     _RBHeap_Get_largest_free_size( &_Malloc_Heap ),
     stats
   );

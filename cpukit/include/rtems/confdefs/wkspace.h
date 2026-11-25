@@ -65,8 +65,6 @@
 #include <rtems/malloc.h>
 #include <rtems/sysinit.h>
 
-#include <stdlib.h>
-
 /*
  * The application configuration reserves no block in the workspace under three
  * conditions.  No thread allocates its stack from the workspace.  No POSIX
@@ -556,7 +554,7 @@ void *_Workspace_Allocate( size_t size )
   ptr = _Configure_Workspace_storage_allocate( size );
 
   if ( ptr == NULL ) {
-    ptr = rtems_malloc( size );
+    ptr = _Malloc_Allocate_unbound( size );
   }
 
   return ptr;
@@ -567,7 +565,11 @@ void _Workspace_Free( void *ptr )
   if ( _Workspace_Is_in_storage_area( ptr ) ) {
     _Configure_Workspace_storage_free( ptr );
   } else {
-    free( ptr );
+    bool ok;
+
+    ok = _RBHeap_Free( &_Malloc_Heap, ptr );
+    _Assert( ok );
+    (void) ok;
   }
 }
 #elif defined( _CONFIGURE_WORKSPACE_EMPTY )

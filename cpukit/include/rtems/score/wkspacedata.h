@@ -152,6 +152,19 @@ void _Workspace_Free( void *block );
 extern struct RBHeap_Control _Malloc_Heap;
 
 /**
+ * @brief Allocates a block of the size from the C Program Heap and bypasses
+ *   the processor blocks.
+ *
+ * The fallback of the RTEMS Workspace uses this function, so that a block of
+ * the workspace never enters a bin.
+ *
+ * @param size is the size in bytes of the block.
+ *
+ * @return Returns the begin of the block, else NULL.
+ */
+void *_Malloc_Allocate_unbound( size_t size );
+
+/**
  * @brief Initializes the C Program Heap separated from the RTEMS Workspace.
  */
 void _Workspace_Malloc_initialize_separate( void );

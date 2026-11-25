@@ -254,6 +254,9 @@ typedef struct {
   /**
    * @brief This member contains the size in bytes of the largest free block of
    *   the heap.
+   *
+   * The size of a block in the processor bins of the C Program Heap does not
+   * count for this member.
    */
   size_t largest_free_size;
 
@@ -282,6 +285,9 @@ typedef struct {
   /**
    * @brief This member contains the number of successful allocations since the
    *   initialization of the heap.
+   *
+   * An allocation from a bin of a processor block of the red-black tree heap is
+   * not in the count.
    */
   uint32_t allocs;
 
@@ -294,6 +300,9 @@ typedef struct {
   /**
    * @brief This member contains the number of successful frees since the
    *   initialization of the heap.
+   *
+   * A free to a bin of a processor block of the red-black tree heap is not in
+   * the count.
    */
   uint32_t frees;
 

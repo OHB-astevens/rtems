@@ -38,11 +38,4 @@
 #include <rtems.h>
 #include <rtems/score/rbheap.h>
 #include <rtems/malloc.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
-
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
+#include <rtems/score/wkspacedata.h>
