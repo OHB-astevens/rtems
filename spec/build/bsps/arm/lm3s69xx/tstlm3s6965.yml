@@ -5,6 +5,7 @@ actions:
     state: exclude
     tests:
     - capture
+    - exampletrace
     - fileio
     - iostream
     - monitor02

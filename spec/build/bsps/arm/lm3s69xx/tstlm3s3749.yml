@@ -6,6 +6,7 @@ actions:
     tests:
     - capture
     - cdtest
+    - exampletrace
     - fileio
     - fsdosfsformat01
     - fsrfsbitmap01

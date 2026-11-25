@@ -15,6 +15,8 @@ actions:
     - defaultconfig01
     - dhrystone
     - dup2
+    - example
+    - exampletrace
     - fcntl
     - fileio
     - flockfile

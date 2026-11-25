@@ -6,6 +6,7 @@ actions:
     tests:
     - can01
     - capture
+    - examplecxx
     - exit03
     - fileio
     - flashdisk01
