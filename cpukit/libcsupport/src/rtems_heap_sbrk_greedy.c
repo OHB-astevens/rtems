@@ -44,7 +44,7 @@
 
 #include "malloc_p.h"
 
-void rtems_heap_sbrk_greedy_allocate( Heap_Control *heap, size_t alloc_size )
+void rtems_heap_sbrk_greedy_allocate( RBHeap_Control *heap, size_t alloc_size )
 {
   while ( alloc_size > 0 ) {
     void *p = ( *rtems_malloc_extend_handler )( heap, alloc_size );

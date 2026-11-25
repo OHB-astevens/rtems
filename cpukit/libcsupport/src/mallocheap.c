@@ -39,11 +39,11 @@
 #endif
 
 #include <rtems/malloc.h>
-#include <rtems/score/heap.h>
+#include <rtems/score/rbheap.h>
 #include <rtems/sysinit.h>
 #include <rtems/score/wkspacedata.h>
 
-Heap_Control _Malloc_Heap;
+RBHeap_Control _Malloc_Heap = RBHEAP_INITIALIZER( "C Program Heap" );
 
 void _Malloc_Initialize( void )
 {

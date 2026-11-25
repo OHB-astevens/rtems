@@ -35,9 +35,9 @@
 #include <tmacros.h>
 #include "test_support.h"
 #include <rtems/libcsupport.h>
-#include <rtems/score/heap.h>
 #include <rtems/malloc.h>
 #include <rtems/sysinit.h>
+#include <rtems/score/rbheap.h>
 #include <rtems/score/threaddispatch.h>
 #include <errno.h>
 
@@ -59,7 +59,7 @@ const char rtems_test_name[] = "MALLOC 4";
 /* end of configuration */
 
 #ifndef CONFIGURE_MALLOC_BSP_SUPPORTS_SBRK
-void *rtems_heap_null_extend( Heap_Control *heap, size_t alloc_size )
+void *rtems_heap_null_extend( RBHeap_Control *heap, size_t alloc_size )
 {
   return rtems_heap_extend_via_sbrk( heap, alloc_size );
 }
@@ -71,6 +71,13 @@ void *rtems_heap_null_extend( Heap_Control *heap, size_t alloc_size )
  * begins with an area of one unit.
  */
 #define UNIT 8192
+
+/*
+ * The heap keeps a slab of descriptors in its first unit.  One block of more
+ * than half of the rest fits into the first unit, a second one does not.
+ */
+#define MORE_THAN_HALF \
+  ( ( UNIT - RBHEAP_SLAB_SIZE ) / 2 + RBHEAP_ALIGNMENT )
 
 static char Malloc_Heap[ 5 * UNIT ] RTEMS_ALIGNED( 4096 );
 
@@ -141,7 +148,6 @@ rtems_task Init( rtems_task_argument argument )
   const Memory_Information *mem;
   Memory_Area              *area;
   size_t                    i;
-  rtems_status_code         sc;
 
   void *p;
 
@@ -150,12 +156,6 @@ rtems_task Init( rtems_task_argument argument )
   puts( "Heap extend before multitasking" );
   rtems_test_assert( early_extend_status == RTEMS_SUCCESSFUL );
   rtems_test_assert( early_extend_size_after > early_extend_size_before );
-
-  puts( "Heap extend with thread dispatching disabled" );
-  _Thread_Dispatch_disable();
-  sc = rtems_heap_extend( Early_extend_area, sizeof( Early_extend_area ) );
-  _Thread_Dispatch_enable( _Per_CPU_Get() );
-  rtems_test_assert( sc == RTEMS_INCORRECT_STATE );
 
   mem = _Memory_Get();
 
@@ -224,11 +224,11 @@ rtems_task Init( rtems_task_argument argument )
   _Memory_Initialize_by_size( area, &Malloc_Heap[ 0 ], offset );
   _Malloc_Initialize();
 
-  p = malloc( UNIT / 2 );
+  p = malloc( MORE_THAN_HALF );
   rtems_test_assert( p != NULL );
   rtems_test_assert( sbrk_count == 0 );
 
-  p = malloc( UNIT / 2 );
+  p = malloc( MORE_THAN_HALF );
   rtems_test_assert( p != NULL );
   rtems_test_assert( sbrk_count == 1 );
 

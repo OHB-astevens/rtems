@@ -23,6 +23,8 @@ links:
 - role: build-dependency
   uid: start
 - role: build-dependency
+  uid: tstamd64
+- role: build-dependency
   uid: ../../obj
 - role: build-dependency
   uid: ../../objirq

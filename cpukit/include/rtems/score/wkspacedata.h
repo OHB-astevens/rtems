@@ -46,7 +46,7 @@
 extern "C" {
 #endif
 
-struct Heap_Control;
+struct RBHeap_Control;
 
 /**
  * @defgroup RTEMSScoreWorkspace Workspace Handler
@@ -169,7 +169,7 @@ void _Workspace_Free_with_fallback( void *ptr );
 /**
  * @brief This object is the heap control of the C Program Heap.
  */
-extern struct Heap_Control _Malloc_Heap;
+extern struct RBHeap_Control _Malloc_Heap;
 
 /**
  * @brief Initializes the C Program Heap separated from the RTEMS Workspace.

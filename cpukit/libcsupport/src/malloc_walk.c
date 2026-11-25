@@ -41,11 +41,21 @@
 #ifdef RTEMS_NEWLIB
 #include "malloc_p.h"
 
+#include <rtems/bspIo.h>
+
 #include <stdlib.h>
 
 bool malloc_walk( int source, bool printf_enabled )
 {
-  return _Protected_heap_Walk( &_Malloc_Heap, source, printf_enabled );
+  bool ok;
+
+  ok = _RBHeap_Walk( &_Malloc_Heap );
+
+  if ( !ok && printf_enabled ) {
+    printk( "malloc_walk: source %d: the C Program Heap is corrupt\n", source );
+  }
+
+  return ok;
 }
 
 #endif

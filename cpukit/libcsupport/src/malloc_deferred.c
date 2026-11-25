@@ -5,8 +5,8 @@
  *
  * @ingroup libcsupport
  *
- * @brief This source file contains the implementation of the deferred free
- *   support of the allocator.
+ * @brief This source file contains the implementation of
+ *   rtems_heap_allocate_aligned_with_boundary() and rtems_malloc().
  */
 
 /*
@@ -48,69 +48,21 @@
 
 #include "malloc_p.h"
 
-#include <rtems/score/sysstate.h>
-#include <rtems/score/threaddispatch.h>
-
-Malloc_System_state _Malloc_System_state( void )
-{
-  System_state_Codes state = _System_state_Get();
-
-  if ( _System_state_Is_up( state ) ) {
-    if ( _Thread_Dispatch_is_enabled() ) {
-      return MALLOC_SYSTEM_STATE_NORMAL;
-    } else {
-      return MALLOC_SYSTEM_STATE_NO_ALLOCATION;
-    }
-  } else if ( _System_state_Is_before_multitasking( state ) ) {
-    return MALLOC_SYSTEM_STATE_NORMAL;
-  } else {
-    return MALLOC_SYSTEM_STATE_NO_PROTECTION;
-  }
-}
-
-RTEMS_WEAK void _Malloc_Process_deferred_frees( void )
-{
-  /*
-   * Do nothing by default.  If free() is used by the application, then a
-   * strong implementation of this function will be provided.
-   */
-}
-
 void *rtems_heap_allocate_aligned_with_boundary(
   size_t    size,
   uintptr_t alignment,
   uintptr_t boundary
 )
 {
-  Heap_Control *heap = &_Malloc_Heap;
-  void         *p;
+  RBHeap_Control *heap = &_Malloc_Heap;
+  void           *p;
 
-  switch ( _Malloc_System_state() ) {
-    case MALLOC_SYSTEM_STATE_NORMAL:
-      _RTEMS_Lock_allocator();
-      _Malloc_Process_deferred_frees();
-      p = _Heap_Allocate_aligned_with_boundary(
-        heap,
-        size,
-        alignment,
-        boundary
-      );
-      _RTEMS_Unlock_allocator();
-      break;
-    case MALLOC_SYSTEM_STATE_NO_PROTECTION:
-      p = _Heap_Allocate_aligned_with_boundary(
-        heap,
-        size,
-        alignment,
-        boundary
-      );
-      break;
-    default:
-      /*
-       *  Do not attempt to allocate memory if not in correct system state.
-       */
-      return NULL;
-  }
+  p = _RBHeap_Allocate_aligned_with_boundary(
+    heap,
+    size,
+    alignment,
+    boundary
+  );
 
   if ( p == NULL && alignment == 0 && boundary == 0 ) {
     p = ( *rtems_malloc_extend_handler )( heap, size );

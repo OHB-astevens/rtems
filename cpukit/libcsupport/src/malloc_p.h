@@ -36,22 +36,12 @@
  */
 
 #include <rtems.h>
-#include <rtems/score/protectedheap.h>
+#include <rtems/score/rbheap.h>
 #include <rtems/malloc.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */
-
-typedef enum {
-  MALLOC_SYSTEM_STATE_NORMAL,
-  MALLOC_SYSTEM_STATE_NO_PROTECTION,
-  MALLOC_SYSTEM_STATE_NO_ALLOCATION
-} Malloc_System_state;
-
-Malloc_System_state _Malloc_System_state( void );
-
-void _Malloc_Process_deferred_frees( void );
 
 #ifdef __cplusplus
 }

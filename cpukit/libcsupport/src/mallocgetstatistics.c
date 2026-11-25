@@ -40,7 +40,6 @@
 
 #include <rtems/malloc.h>
 #include <rtems/rtems/supportimpl.h>
-#include <rtems/score/apimutex.h>
 
 #include <errno.h>
 #include <string.h>
@@ -49,23 +48,17 @@
 
 int malloc_get_statistics( rtems_heap_statistics *stats )
 {
+  Heap_Statistics heap_stats;
+
   if ( stats == NULL ) {
     return EINVAL;
   }
 
-  switch ( _Malloc_System_state() ) {
-    case MALLOC_SYSTEM_STATE_NORMAL:
-      _RTEMS_Lock_allocator();
-      _RTEMS_Get_heap_statistics( &_Malloc_Heap, stats );
-      _RTEMS_Unlock_allocator();
-      break;
-    case MALLOC_SYSTEM_STATE_NO_PROTECTION:
-      _RTEMS_Get_heap_statistics( &_Malloc_Heap, stats );
-      break;
-    default:
-      memset( stats, 0, sizeof( *stats ) );
-      return EPROTO;
-  }
-
+  _RBHeap_Get_statistics( &_Malloc_Heap, &heap_stats );
+  _RTEMS_Convert_heap_statistics(
+    &heap_stats,
+    _RBHeap_Get_largest_free_size( &_Malloc_Heap ),
+    stats
+  );
   return 0;
 }

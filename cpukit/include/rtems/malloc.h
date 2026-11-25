@@ -50,7 +50,7 @@
 extern "C" {
 #endif
 
-struct Heap_Control;
+struct RBHeap_Control;
 
 /**
  * @defgroup MallocSupport Malloc Support
@@ -65,19 +65,23 @@ struct Heap_Control;
 void _Malloc_Initialize( void );
 
 typedef void *( *rtems_heap_extend_handler )(
-  struct Heap_Control *heap,
-  size_t               alloc_size
+  struct RBHeap_Control *heap,
+  size_t                 alloc_size
 );
 
 /**
- *  @brief RTEMS Extend Heap via Sbrk
+ * @brief Extends the heap by sbrk() and allocates the block from the heap.
+ *
+ * The C Program Heap calls its extend handler in each context in which an
+ * allocation fails, also in an interrupt.  The sbrk() of the BSP shall
+ * therefore work in each context.
  */
 void *rtems_heap_extend_via_sbrk(
-  struct Heap_Control *heap,
-  size_t               alloc_size
+  struct RBHeap_Control *heap,
+  size_t                 alloc_size
 );
 
-void *rtems_heap_null_extend( struct Heap_Control *heap, size_t alloc_size );
+void *rtems_heap_null_extend( struct RBHeap_Control *heap, size_t alloc_size );
 
 extern const rtems_heap_extend_handler rtems_malloc_extend_handler;
 
@@ -111,8 +115,8 @@ void rtems_heap_set_sbrk_amount( ptrdiff_t sbrk_amount );
  * @see rtems_heap_extend_via_sbrk().
  */
 void rtems_heap_sbrk_greedy_allocate(
-  struct Heap_Control *heap,
-  size_t               alloc_size
+  struct RBHeap_Control *heap,
+  size_t                 alloc_size
 );
 
 /**
@@ -211,17 +215,15 @@ void *rtems_calloc(size_t nelem, size_t elsize)
 /**
  * @brief Gets the statistics of the heap which serves malloc().
  *
- * The function visits the free blocks of the heap to get the size of the
- * largest free block, so its execution time depends on the number of free
+ * The function takes the size of the largest free block from the free tree of
+ * the heap.  Its execution time grows with the logarithm of the number of free
  * blocks.  It does not change errno.
  *
  * @param[out] stats is the pointer to an object.  When the function call is
  *   successful, the statistics of the heap will be stored in this object.
- *   When thread dispatching is disabled, the object will be filled with zero.
  *
  * @retval 0 The function call is successful.
  * @retval EINVAL The @a stats parameter was NULL.
- * @retval EPROTO The function was called with thread dispatching disabled.
  */
 int malloc_get_statistics( rtems_heap_statistics *stats );
 
@@ -240,8 +242,6 @@ int malloc_get_statistics( rtems_heap_statistics *stats );
  *
  * @retval RTEMS_SUCCESSFUL Successful operation.
  * @retval RTEMS_INVALID_ADDRESS Invalid memory area.
- * @retval RTEMS_INCORRECT_STATE The function was called with thread
- *   dispatching disabled.
  */
 rtems_status_code rtems_heap_extend(
   void *area_begin,

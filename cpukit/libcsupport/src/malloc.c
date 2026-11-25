@@ -65,27 +65,14 @@ void *malloc( size_t size )
 
 size_t malloc_usable_size( void *area )
 {
-  uintptr_t   size = 0;
-  bool        needs_lock;
+  uintptr_t size = 0;
 
   if ( area == NULL ) {
     return 0;
   }
 
-  needs_lock = _Malloc_System_state() == MALLOC_SYSTEM_STATE_NORMAL;
-
-  if ( needs_lock ) {
-    _RTEMS_Lock_allocator();
-  }
-
-  _Heap_Size_of_alloc_area(
-    &_Malloc_Heap,
-    area,
-    &size
-  );
-
-  if ( needs_lock ) {
-    _RTEMS_Unlock_allocator();
+  if ( !_RBHeap_Size_of_block( &_Malloc_Heap, area, &size ) ) {
+    size = 0;
   }
 
   return (size_t) size;

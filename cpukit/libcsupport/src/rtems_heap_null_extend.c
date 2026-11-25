@@ -39,11 +39,11 @@
 #endif
 
 #include <rtems/malloc.h>
-#include <rtems/score/heap.h>
+#include <rtems/score/rbheap.h>
 
 void *rtems_heap_null_extend(
-  Heap_Control *heap RTEMS_UNUSED,
-  size_t alloc_size  RTEMS_UNUSED
+  RBHeap_Control *heap RTEMS_UNUSED,
+  size_t alloc_size    RTEMS_UNUSED
 )
 {
   return NULL;
