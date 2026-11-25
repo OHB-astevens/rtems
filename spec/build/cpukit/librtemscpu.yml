@@ -18,6 +18,7 @@ extra-files:
 - cpukit/doxygen/top-level-groups.h
 - cpukit/include/rtems/cpuuseimpl.h
 - cpukit/include/rtems/score/elfnotesbuild.h
+- cpukit/libcsupport/src/malloc_p.h
 - cpukit/score/src/contrib/opt_compat.h
 - cpukit/score/src/contrib/opt_ffclock.h
 - cpukit/score/src/contrib/opt_ntp.h
