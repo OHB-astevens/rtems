@@ -373,6 +373,26 @@ bool rtems_workspace_allocate( size_t bytes, void **pointer );
  */
 bool rtems_workspace_free( void *pointer );
 
+/**
+ * @ingroup RTEMSAPIClassicSupport
+ *
+ * @brief This constant selects the first-fit heap as the allocator of the
+ *   RTEMS Workspace.
+ *
+ * @see #CONFIGURE_WORKSPACE_ALLOCATOR.
+ */
+#define RTEMS_WORKSPACE_ALLOCATOR_FIRST_FIT 0
+
+/**
+ * @ingroup RTEMSAPIClassicSupport
+ *
+ * @brief This constant selects the red-black tree heap as the allocator of
+ *   the RTEMS Workspace.
+ *
+ * @see #CONFIGURE_WORKSPACE_ALLOCATOR.
+ */
+#define RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE 1
+
 /* Find related documentation with spec:/rtems/support/if/workspace-get-information */
 
 /**
@@ -389,6 +409,11 @@ bool rtems_workspace_free( void *pointer );
  *
  * @deprecated Use rtems_workspace_get_statistics() instead.  The directive
  *   will be removed after the RTEMS 7 release.
+ *
+ * @par Notes
+ * If @ref CONFIGURE_WORKSPACE_ALLOCATOR is
+ * #RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE, then the size of the largest used
+ * block is zero.
  *
  * @par Constraints
  * @parblock

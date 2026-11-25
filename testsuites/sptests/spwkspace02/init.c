@@ -1,15 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 
-/**
- * @file
- *
- * @ingroup RTEMSScoreWorkspace
- *
- * @brief This source file contains the implementation of _Workspace_Free().
- */
-
 /*
- * Copyright (C) 1989, 2008 On-Line Applications Research Corporation (OAR)
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -33,19 +25,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
+#define CONFIGURE_WORKSPACE_ALLOCATOR RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE
 
-#include <rtems/score/wkspace.h>
-#include <rtems/score/assert.h>
-#include <rtems/score/heapimpl.h>
+#define SPWKSPACE_TEST_NAME "SPWKSPACE 2"
 
-void _Workspace_Free( void *block )
-{
-  bool ok;
-
-  ok = _Heap_Free( &_Workspace_Area, block );
-  _Assert( ok );
-  (void) ok;
-}
+#include "../spwkspace/init.c"

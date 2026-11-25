@@ -41,6 +41,7 @@
 #define _RTEMS_SCORE_WKSPACEDATA_H
 
 #include <rtems/score/basedefs.h>
+#include <rtems/score/heapinfo.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -120,6 +121,8 @@ extern const bool _Workspace_Has_fallback;
 /**
  * @brief Allocates a memory block of the specified size from the workspace.
  *
+ * The application configuration defines this function.
+ *
  * @param size The size of the memory block.
  *
  * @retval pointer The pointer to the memory block.  The pointer is at least
@@ -132,7 +135,8 @@ void *_Workspace_Allocate( size_t size );
 /**
  * @brief Frees memory to the workspace.
  *
- * This function frees the specified block of memory.
+ * This function frees the specified block of memory.  The application
+ * configuration defines this function.
  *
  * @param block The memory to free.
  *
@@ -143,30 +147,6 @@ void *_Workspace_Allocate( size_t size );
 void _Workspace_Free( void *block );
 
 /**
- * @brief Allocates a memory area from the RTEMS Workspace and, if its storage
- *   area is exhausted, from the C Program Heap.
- *
- * The application configuration uses this function to define
- * _Workspace_Allocate().
- *
- * @param size is the size in bytes of the memory area.
- *
- * @return Returns the begin address of the memory area, otherwise NULL.
- */
-void *_Workspace_Allocate_with_fallback( size_t size );
-
-/**
- * @brief Frees a memory area which _Workspace_Allocate_with_fallback()
- *   returned.
- *
- * The application configuration uses this function to define
- * _Workspace_Free().
- *
- * @param ptr is the begin address of the memory area.
- */
-void _Workspace_Free_with_fallback( void *ptr );
-
-/**
  * @brief This object is the heap control of the C Program Heap.
  */
 extern struct RBHeap_Control _Malloc_Heap;
@@ -175,6 +155,59 @@ extern struct RBHeap_Control _Malloc_Heap;
  * @brief Initializes the C Program Heap separated from the RTEMS Workspace.
  */
 void _Workspace_Malloc_initialize_separate( void );
+
+/**
+ * @brief This constant is defined by the heap of the RTEMS Workspace which the
+ *   application configuration selects.
+ *
+ * The first-fit heap and the red-black tree heap define it, so that a link of
+ * both heaps fails.
+ */
+extern const bool _Workspace_Heap_selected;
+
+/**
+ * @brief This object is the red-black tree heap of the RTEMS Workspace.
+ *
+ * The application configuration uses this heap if it selects
+ * #RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE.
+ */
+extern struct RBHeap_Control _Workspace_RBHeap;
+
+/**
+ * @brief Initializes ::_Workspace_RBHeap with the storage area of the RTEMS
+ *   Workspace.
+ */
+void _Workspace_RBHeap_initialize( void );
+
+/**
+ * @brief Stops the system initialization if the allocation size of the
+ *   thread-local storage exceeds the size which the storage area of the RTEMS
+ *   Workspace reserves for it.
+ */
+void _Workspace_Check_TLS_allocation_size( void );
+
+/**
+ * @brief Gets the statistics of the storage area of the RTEMS Workspace.
+ *
+ * The application configuration defines this function.
+ *
+ * @param[out] stats is the statistics.
+ *
+ * @param[out] largest_free_size is the size of the largest free block.
+ */
+void _Workspace_Get_statistics(
+  Heap_Statistics *stats,
+  uintptr_t       *largest_free_size
+);
+
+/**
+ * @brief Gets the information of the storage area of the RTEMS Workspace.
+ *
+ * The application configuration defines this function.
+ *
+ * @param[out] info is the information.
+ */
+void _Workspace_Get_information( Heap_Information_block *info );
 
 /** @} */
 

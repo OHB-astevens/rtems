@@ -3,10 +3,10 @@
 /**
  * @file
  *
- * @ingroup MallocSupport
+ * @ingroup RTEMSScoreWorkspace
  *
  * @brief This source file contains the implementation of
- *   _Workspace_Allocate_with_fallback() and _Workspace_Free_with_fallback().
+ *   _Workspace_Check_TLS_allocation_size().
  */
 
 /*
@@ -38,36 +38,20 @@
 #include "config.h"
 #endif
 
-#include <rtems/score/wkspacedata.h>
-#include <rtems/score/assert.h>
-#include <rtems/score/heapimpl.h>
 #include <rtems/score/wkspace.h>
-#include <rtems/malloc.h>
+#include <rtems/score/interr.h>
+#include <rtems/score/thread.h>
+#include <rtems/score/tls.h>
 
-#include <stdlib.h>
-
-void *_Workspace_Allocate_with_fallback( size_t size )
+void _Workspace_Check_TLS_allocation_size( void )
 {
-  void *ptr;
-
-  ptr = _Heap_Allocate( &_Workspace_Area, size );
-
-  if ( ptr == NULL ) {
-    ptr = rtems_malloc( size );
-  }
-
-  return ptr;
-}
-
-void _Workspace_Free_with_fallback( void *ptr )
-{
-  if ( _Workspace_Is_in_storage_area( ptr ) ) {
-    bool ok;
-
-    ok = _Heap_Free( &_Workspace_Area, ptr );
-    _Assert( ok );
-    (void) ok;
-  } else {
-    free( ptr );
+  if ( _Workspace_TLS_area_count != 0 && _Thread_Maximum_TLS_size == 0 ) {
+    /*
+     * The storage area reserves THREAD_DEFAULT_MAXIMUM_TLS_SIZE for each
+     * thread-local storage area.
+     */
+    if ( _TLS_Get_allocation_size() > THREAD_DEFAULT_MAXIMUM_TLS_SIZE ) {
+      _Internal_error( INTERNAL_ERROR_TOO_LARGE_TLS_SIZE );
+    }
   }
 }

@@ -52,13 +52,20 @@
 #include <rtems/confdefs/threads.h>
 #include <rtems/confdefs/wkspacesupport.h>
 #include <rtems/score/coremsg.h>
+#include <rtems/score/apimutex.h>
+#include <rtems/score/assert.h>
 #include <rtems/score/context.h>
-#include <rtems/score/heap.h>
+#include <rtems/score/heapfirstfitimpl.h>
+#include <rtems/score/heapimpl.h>
 #include <rtems/score/memory.h>
 #include <rtems/score/stack.h>
+#include <rtems/score/sysstate.h>
+#include <rtems/score/wkspace.h>
 #include <rtems/score/wkspacedata.h>
 #include <rtems/malloc.h>
 #include <rtems/sysinit.h>
+
+#include <stdlib.h>
 
 #if CPU_STACK_ALIGNMENT > CPU_HEAP_ALIGNMENT
   #define _CONFIGURE_TASK_STACK_ALLOC_SIZE( _stack_size ) \
@@ -102,6 +109,13 @@
   #define CONFIGURE_MEMORY_OVERHEAD 0
 #endif
 
+#if CONFIGURE_WORKSPACE_ALLOCATOR == RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE
+/*
+ * The last allocation may need a slab of descriptors for the free block which
+ * it leaves.
+ */
+#define _CONFIGURE_HEAP_HANDLER_OVERHEAD RBHEAP_SLAB_SIZE
+#else
 /*
  * We must be able to split the free block used for the second last allocation
  * into two parts so that we have a free block for the last allocation.  See
@@ -109,6 +123,7 @@
  */
 #define _CONFIGURE_HEAP_HANDLER_OVERHEAD \
   _Configure_Align_up( HEAP_BLOCK_HEADER_SIZE, CPU_HEAP_ALIGNMENT )
+#endif
 
 #define CONFIGURE_EXECUTIVE_RAM_SIZE                                        \
   ( _CONFIGURE_MEMORY_FOR_POSIX_OBJECTS + CONFIGURE_MESSAGE_BUFFER_MEMORY + \
@@ -139,6 +154,17 @@
       ) +                                                                   \
     _CONFIGURE_HEAP_HANDLER_OVERHEAD )
 
+#if CONFIGURE_WORKSPACE_ALLOCATOR == RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE
+/*
+ * The executive RAM size and the stack space size each include the handler
+ * overhead.  The workspace holds both in one red-black tree heap, so it needs
+ * the overhead once.
+ */
+#define _CONFIGURE_WORKSPACE_HANDLER_OVERHEAD _CONFIGURE_HEAP_HANDLER_OVERHEAD
+#else
+#define _CONFIGURE_WORKSPACE_HANDLER_OVERHEAD 0
+#endif
+
 #else /* CONFIGURE_EXECUTIVE_RAM_SIZE */
 
 #if CONFIGURE_EXTRA_TASK_STACKS != 0
@@ -147,6 +173,8 @@
 #endif
 
 #define _CONFIGURE_STACK_SPACE_SIZE 0
+
+#define _CONFIGURE_WORKSPACE_HANDLER_OVERHEAD 0
 
 #endif /* CONFIGURE_EXECUTIVE_RAM_SIZE */
 
@@ -173,11 +201,14 @@
     ) +                                                             \
     rtems_resource_maximum_per_allocation( CONFIGURE_MAXIMUM_POSIX_THREADS ) )
 
-  #define _CONFIGURE_WORKSPACE_STACK_SPACE_SIZE \
-  ( _CONFIGURE_STACK_SPACE_SIZE +               \
+  #define _CONFIGURE_WORKSPACE_STACK_SPACE_SIZE                            \
+  ( _CONFIGURE_STACK_SPACE_SIZE - _CONFIGURE_WORKSPACE_HANDLER_OVERHEAD + \
     _CONFIGURE_WORKSPACE_TLS_AREA_COUNT * _CONFIGURE_TLS_ALLOCATION_SIZE_LIMIT )
 #endif
 
+#if CONFIGURE_WORKSPACE_ALLOCATOR == RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE
+#define _CONFIGURE_WORKSPACE_AREA_OVERHEAD RBHEAP_AREA_OVERHEAD
+#else
 #define _CONFIGURE_WORKSPACE_PAGE_SIZE \
   RTEMS_ALIGN_UP( CPU_HEAP_ALIGNMENT, CPU_ALIGNMENT )
 
@@ -186,6 +217,7 @@
   ( _CONFIGURE_WORKSPACE_PAGE_SIZE - 1 +                                     \
     RTEMS_ALIGN_UP( sizeof( Heap_Block ), _CONFIGURE_WORKSPACE_PAGE_SIZE ) + \
     HEAP_BLOCK_HEADER_SIZE )
+#endif
 
 #define _CONFIGURE_WORKSPACE_STORAGE_SIZE                                  \
   ( CONFIGURE_EXECUTIVE_RAM_SIZE + _CONFIGURE_WORKSPACE_STACK_SPACE_SIZE + \
@@ -233,17 +265,154 @@ const size_t _Workspace_TLS_area_count = _CONFIGURE_WORKSPACE_TLS_AREA_COUNT;
 const bool _Workspace_Is_unified = true;
 #endif
 
+
+#if CONFIGURE_WORKSPACE_ALLOCATOR == RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE
+RTEMS_SYSINIT_ITEM(
+  _Workspace_RBHeap_initialize,
+  RTEMS_SYSINIT_WORKSPACE,
+  RTEMS_SYSINIT_ORDER_MIDDLE
+);
+
+/* The heap protects itself by its ISR lock */
+
+static inline void *_Configure_Workspace_storage_allocate( size_t size )
+{
+  return _RBHeap_Allocate( &_Workspace_RBHeap, size );
+}
+
+static inline void _Configure_Workspace_storage_free( void *ptr )
+{
+  bool ok;
+
+  ok = _RBHeap_Free( &_Workspace_RBHeap, ptr );
+  _Assert( ok );
+  (void) ok;
+}
+
+void _Workspace_Get_statistics(
+  Heap_Statistics *stats,
+  uintptr_t       *largest_free_size
+)
+{
+  _RBHeap_Get_statistics( &_Workspace_RBHeap, stats );
+  *largest_free_size = _RBHeap_Get_largest_free_size( &_Workspace_RBHeap );
+}
+
+void _Workspace_Get_information( Heap_Information_block *info )
+{
+  _RBHeap_Get_information( &_Workspace_RBHeap, info );
+}
+#else
+/*
+ * The allocator mutex protects the first-fit heap.  It is recursive, so the
+ * callers which own it may call these functions.  Before multitasking, only
+ * the system initialization accesses the heap, and no thread can own the
+ * mutex.
+ */
+
+static inline bool _Configure_Workspace_lock( void )
+{
+  bool locked;
+
+  locked = _System_state_Is_up( _System_state_Get() );
+
+  if ( locked ) {
+    _RTEMS_Lock_allocator();
+  }
+
+  return locked;
+}
+
+static inline void _Configure_Workspace_unlock( bool locked )
+{
+  if ( locked ) {
+    _RTEMS_Unlock_allocator();
+  }
+}
+
+static inline void *_Configure_Workspace_storage_allocate( size_t size )
+{
+  void *ptr;
+  bool  locked;
+
+  locked = _Configure_Workspace_lock();
+  ptr = _Heap_Allocate( &_Workspace_Area, size );
+  _Configure_Workspace_unlock( locked );
+
+  return ptr;
+}
+
+static inline void _Configure_Workspace_storage_free( void *ptr )
+{
+  bool ok;
+  bool locked;
+
+  locked = _Configure_Workspace_lock();
+  ok = _Heap_Free( &_Workspace_Area, ptr );
+  _Configure_Workspace_unlock( locked );
+  _Assert( ok );
+  (void) ok;
+}
+
+void _Workspace_Get_statistics(
+  Heap_Statistics *stats,
+  uintptr_t       *largest_free_size
+)
+{
+  Heap_Information info;
+  bool             locked;
+
+  locked = _Configure_Workspace_lock();
+  _Heap_Protection_free_all_delayed_blocks( &_Workspace_Area );
+  *stats = _Workspace_Area.stats;
+  _Heap_Get_free_information( &_Workspace_Area, &info );
+  _Configure_Workspace_unlock( locked );
+  *largest_free_size = info.largest;
+}
+
+void _Workspace_Get_information( Heap_Information_block *info )
+{
+  bool locked;
+
+  locked = _Configure_Workspace_lock();
+  _Heap_Get_information( &_Workspace_Area, info );
+  _Configure_Workspace_unlock( locked );
+}
+#endif
+
 #ifdef _CONFIGURE_WORKSPACE_FALLBACK
 const bool _Workspace_Has_fallback = true;
 
 void *_Workspace_Allocate( size_t size )
 {
-  return _Workspace_Allocate_with_fallback( size );
+  void *ptr;
+
+  ptr = _Configure_Workspace_storage_allocate( size );
+
+  if ( ptr == NULL ) {
+    ptr = rtems_malloc( size );
+  }
+
+  return ptr;
 }
 
 void _Workspace_Free( void *ptr )
 {
-  _Workspace_Free_with_fallback( ptr );
+  if ( _Workspace_Is_in_storage_area( ptr ) ) {
+    _Configure_Workspace_storage_free( ptr );
+  } else {
+    free( ptr );
+  }
+}
+#else
+void *_Workspace_Allocate( size_t size )
+{
+  return _Configure_Workspace_storage_allocate( size );
+}
+
+void _Workspace_Free( void *ptr )
+{
+  _Configure_Workspace_storage_free( ptr );
 }
 #endif
 

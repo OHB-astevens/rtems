@@ -5,12 +5,12 @@
  *
  * @ingroup RTEMSScoreWorkspace
  *
- * @brief This source file contains the implementation of
- *   _Workspace_Allocate().
+ * @brief This source file contains the definition of ::_Workspace_RBHeap and
+ *   the implementation of _Workspace_RBHeap_initialize().
  */
 
 /*
- * Copyright (C) 1989, 2008 On-Line Applications Research Corporation (OAR)
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -38,10 +38,33 @@
 #include "config.h"
 #endif
 
+#include <rtems/score/rbheap.h>
 #include <rtems/score/wkspace.h>
-#include <rtems/score/heapimpl.h>
+#include <rtems/score/assert.h>
 
-void *_Workspace_Allocate( size_t size )
+RBHeap_Control _Workspace_RBHeap;
+
+/*
+ * The implementation of the red-black tree heap of the workspace defines this
+ * constant.  A link of both heaps fails with a multiple definition.
+ */
+const bool _Workspace_Heap_selected = true;
+
+void _Workspace_RBHeap_initialize( void )
 {
-  return _Heap_Allocate( &_Workspace_Area, size );
+  bool ok;
+
+  ok = _RBHeap_Initialize(
+    &_Workspace_RBHeap,
+    _Workspace_Storage_area,
+    _Workspace_Storage_size
+  );
+  _Assert( ok );
+  _Assert(
+    _Workspace_RBHeap.free_size >=
+    _Workspace_Storage_size - RBHEAP_AREA_OVERHEAD
+  );
+  (void) ok;
+
+  _Workspace_Check_TLS_allocation_size();
 }
