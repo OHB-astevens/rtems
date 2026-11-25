@@ -1,0 +1,188 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/free
+post-conditions:
+- name: Heap
+  states:
+  - name: Freed
+    test-code: |
+      T_eq_u32( ctx->after.used_blocks + 1, ctx->before.used_blocks );
+      T_eq_uptr( ctx->after.free_size, ctx->before.free_size + ctx->block_size );
+    text: |
+      The memory area referenced by the ${../if/free:/params[0]/name} parameter shall
+      be a ${/score/heap/glossary/free-block:/term} of the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u32( ctx->after.used_blocks, ctx->before.used_blocks );
+      T_eq_u32( ctx->after.free_blocks, ctx->before.free_blocks );
+      T_eq_uptr( ctx->after.free_size, ctx->before.free_size );
+    text: |
+      The ${/score/heap/glossary/used-block:/plural} and the
+      ${/score/heap/glossary/free-block:/plural} of the
+      ${/score/heap/glossary/c-program-heap:/term} shall not be changed by the
+      ${../if/free:/name} call.
+  - name: NoAccess
+    test-code: |
+      T_true( ctx->untouched );
+    text: |
+      The ${../if/free:/name} call shall not access the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Ptr
+  states:
+  - name: 'Null'
+    test-code: |
+      ctx->ptr = NULL;
+    text: |
+      While the ${../if/free:/params[0]/name} parameter is equal to
+      ${../if/null:/name}.
+  - name: Used
+    test-code: |
+      ctx->ptr = malloc( 1 );
+      T_quiet_not_null( ctx->ptr );
+      T_quiet_true(
+        _RBHeap_Size_of_block( &_Malloc_Heap, ctx->ptr, &ctx->block_size )
+      );
+      ctx->block_size += RBHEAP_GUARD_SIZE;
+    text: |
+      While the ${../if/free:/params[0]/name} parameter is the begin address of a
+      ${/score/heap/glossary/used-block:/term} of the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: Invalid
+    test-code: |
+      ctx->ptr = HeapGetArea();
+    text: |
+      While the ${../if/free:/params[0]/name} parameter is not equal to
+      ${../if/null:/name}, while the ${../if/free:/params[0]/name} parameter is not
+      the begin address of a ${/score/heap/glossary/used-block:/term} of the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  The ${../if/free:/name} function terminates the system for an invalid
+  ${../if/free:/params[0]/name} parameter as specified by ${free-invalid:/spec}.
+requirement-type: functional
+skip-reasons:
+  Fatal: |
+    The ${../if/free:/name} function terminates the system, so the test case cannot
+    check the post-conditions.
+test-action: |
+  if ( ctx->ptr == NULL ) {
+    FreeNull( ctx );
+  } else {
+    HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
+    free( ctx->ptr );
+    HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
+  }
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member contains the heap of the test.
+  description: null
+  member: |
+    HeapContext heap
+- brief: |
+    This member contains the snapshot of the heap before the call.
+  description: null
+  member: |
+    HeapSnapshot before
+- brief: |
+    This member contains the snapshot of the heap after the call.
+  description: null
+  member: |
+    HeapSnapshot after
+- brief: |
+    This member contains the size of the block referenced by the
+    ${../if/free:/params[0]/name} parameter.
+  description: null
+  member: |
+    uintptr_t block_size
+- brief: |
+    This member specifies the ${../if/free:/params[0]/name} parameter value.
+  description: null
+  member: |
+    void *ptr
+- brief: |
+    This member is true, if the ${/score/heap/glossary/c-program-heap:/term} kept
+    its content during the call.
+  description: null
+  member: |
+    bool untouched
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- stdlib.h
+- rtems/score/isrlevel.h
+test-local-includes:
+- tx-heap.h
+test-prepare: |
+  HeapReset( &ctx->heap );
+test-setup:
+  brief: null
+  code: |
+    HeapInstall( &ctx->heap );
+  description: null
+test-stop: null
+test-support: |
+  static void FreeNull( ${.:/test-context-type} *ctx )
+  {
+    RBHeap_Control saved;
+    unsigned char *byte;
+    size_t         i;
+    ISR_Level      level;
+
+    _ISR_Local_disable( level );
+    saved = _Malloc_Heap;
+    byte = (unsigned char *) &_Malloc_Heap;
+
+    for ( i = 0; i < sizeof( _Malloc_Heap ); ++i ) {
+      byte[ i ] = 0xa5;
+    }
+
+    free( NULL );
+    ctx->untouched = true;
+
+    for ( i = 0; i < sizeof( _Malloc_Heap ); ++i ) {
+      ctx->untouched = ctx->untouched && byte[ i ] == 0xa5;
+    }
+
+    _Malloc_Heap = saved;
+    _ISR_Local_enable( level );
+  }
+test-target: testsuites/validation/tc-mem-free.c
+test-teardown:
+  brief: null
+  code: |
+    HeapRestore( &ctx->heap );
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Heap: NoAccess
+  pre-conditions:
+    Ptr:
+    - 'Null'
+- enabled-by: true
+  post-conditions:
+    Heap: Freed
+  pre-conditions:
+    Ptr:
+    - Used
+- enabled-by: true
+  post-conditions: Fatal
+  pre-conditions:
+    Ptr:
+    - Invalid
+type: requirement
