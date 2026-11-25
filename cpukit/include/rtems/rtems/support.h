@@ -252,10 +252,6 @@ static inline void rtems_name_to_characters(
  * @parblock
  * The following constraints apply to this directive:
  *
- * - The directive is not included in the pre-qualified feature set of RTEMS.
- *   Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the directive.
- *
  * - The directive may be called from within device driver initialization
  *   context.
  *
@@ -311,10 +307,6 @@ bool rtems_workspace_allocate( size_t bytes, void **pointer );
  * @par Constraints
  * @parblock
  * The following constraints apply to this directive:
- *
- * - The directive is not included in the pre-qualified feature set of RTEMS.
- *   Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the directive.
  *
  * - The directive may be called from within device driver initialization
  *   context.
@@ -626,10 +618,6 @@ typedef struct {
  * @par Constraints
  * @parblock
  * The following constraints apply to this directive:
- *
- * - The directive is not included in the pre-qualified feature set of RTEMS.
- *   Applications which are restricted to only use interfaces of the
- *   pre-qualified feature set of RTEMS shall not use the directive.
  *
  * - The directive may be called from within device driver initialization
  *   context.
