@@ -40,6 +40,7 @@
 #include <rtems/malloc.h>
 #include <rtems/score/assert.h>
 #include <rtems/score/rbheap.h>
+#include <rtems/score/wkspacedata.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -72,6 +73,15 @@ static inline void _Malloc_Initialize_for_one_area( void )
       _Memory_Get_free_size( area )
     )
   ) {
+    if (
+      _Malloc_Descriptor_size > 0 && !_RBHeap_Add_descriptors(
+                                       heap,
+                                       _Malloc_Descriptor_begin,
+                                       _Malloc_Descriptor_size
+                                     )
+    ) {
+      _Internal_error( INTERNAL_ERROR_NO_MEMORY_FOR_HEAP );
+    }
 
     _Memory_Consume( area, _Memory_Get_free_size( area ) );
   } else {

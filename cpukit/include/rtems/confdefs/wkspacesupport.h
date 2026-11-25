@@ -66,23 +66,13 @@
 
 #define _Configure_Max( _a, _b ) ( ( _a ) > ( _b ) ? ( _a ) : ( _b ) )
 
-/*
- * A block of the workspace takes a share of a slab of descriptors.  It takes
- * also a share of the free part which the alignment of a slab leaves in front
- * of it.  Each slab gives one descriptor to itself and one to that free part.
- */
-#define _CONFIGURE_BLOCK_OVERHEAD                        \
-  ( 2 * ( ( RBHEAP_SLAB_SIZE + RBHEAP_SLAB_SLOTS - 3 ) / \
-          ( RBHEAP_SLAB_SLOTS - 2 ) ) )
-
-#define _Configure_From_workspace( _size )                       \
-  ( (uintptr_t) ( _Configure_Zero_or_one( _size ) *              \
-                  ( _Configure_Align_up(                         \
-                      _Configure_Max( _size, RBHEAP_MIN_SIZE ) + \
-                        RBHEAP_GUARD_SIZE,                       \
-                      RBHEAP_ALIGNMENT                           \
-                    ) +                                          \
-                    _CONFIGURE_BLOCK_OVERHEAD ) ) )
+#define _Configure_From_workspace( _size )                     \
+  ( (uintptr_t) ( _Configure_Zero_or_one( _size ) *            \
+                  _Configure_Align_up(                         \
+                    _Configure_Max( _size, RBHEAP_MIN_SIZE ) + \
+                      RBHEAP_GUARD_SIZE,                       \
+                    RBHEAP_ALIGNMENT                           \
+                  ) ) )
 
 #else
 

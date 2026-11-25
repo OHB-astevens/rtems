@@ -2849,6 +2849,38 @@
  */
 #define CONFIGURE_INTERRUPT_STACK_SIZE
 
+/* Find related documentation with spec:/acfg/if/malloc-descriptor-count */
+
+/**
+ * @brief This configuration option is an integer define.
+ *
+ * @anchor CONFIGURE_MALLOC_DESCRIPTOR_COUNT
+ *
+ * The value of this configuration option defines the count of block
+ * descriptors of the C Program Heap which `<rtems/confdefs.h>` allocates
+ * statically.
+ *
+ * @par Default Value
+ * The default value is 0.
+ *
+ * @par Constraints
+ * The value of the configuration option shall be greater than or equal to
+ * zero.
+ *
+ * @par Notes
+ * @parblock
+ * The C Program Heap keeps a descriptor for each block apart from the block.
+ * It takes the descriptors from slabs. The statically allocated descriptors
+ * take no part of the memory of the C Program Heap. Further descriptors come
+ * from slabs in the memory of the C Program Heap.
+ *
+ * The size of a slab is 512 times the size of a pointer. Each slab holds one
+ * descriptor for itself. The header file `<rtems/confdefs.h>` rounds the count
+ * up to whole slabs.
+ * @endparblock
+ */
+#define CONFIGURE_MALLOC_DESCRIPTOR_COUNT
+
 /* Find related documentation with spec:/acfg/if/malloc-dirty */
 
 /**
@@ -3459,6 +3491,72 @@
  * @endparblock
  */
 #define CONFIGURE_WORKSPACE_ALLOCATOR
+
+/* Find related documentation with spec:/acfg/if/workspace-descriptor-count */
+
+/**
+ * @brief This configuration option is an integer define.
+ *
+ * @anchor CONFIGURE_WORKSPACE_DESCRIPTOR_COUNT
+ *
+ * The value of this configuration option defines the count of block
+ * descriptors of the RTEMS Workspace which `<rtems/confdefs.h>` allocates
+ * statically if @ref CONFIGURE_WORKSPACE_ALLOCATOR is
+ * #RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE.
+ *
+ * @par Default Value
+ * The default value is two times the count of blocks for which the RTEMS
+ * Workspace reserves memory, plus three.
+ *
+ * @par Constraints
+ * The value of the configuration option shall be greater than or equal to
+ * zero.
+ *
+ * @par Notes
+ * @parblock
+ * The RTEMS Workspace keeps a descriptor for each block apart from the block.
+ * It takes the descriptors from slabs. The statically allocated descriptors
+ * take no part of the memory of the RTEMS Workspace. Further descriptors come
+ * from slabs in the memory of the RTEMS Workspace.
+ *
+ * The RTEMS Workspace reserves memory for one block for each of these objects:
+ *
+ * - a thread stack,
+ *
+ * - the buffers of a message queue,
+ *
+ * - the name of a POSIX named object, and
+ *
+ * - the data of a POSIX shared memory object.
+ *
+ * A Classic message queue counts only if @ref CONFIGURE_MESSAGE_BUFFER_MEMORY
+ * is not zero, since a message queue which rtems_message_queue_construct()
+ * constructs takes no block. At most one free block lies before each used
+ * block and after the last used block. The RTEMS Workspace keeps two more
+ * descriptors for the next allocation. The default value therefore holds a
+ * descriptor for each block which the configuration reserves.
+ *
+ * An application which allocates further blocks from the RTEMS Workspace
+ * either increases this value or adds the memory for their slabs with @ref
+ * CONFIGURE_MEMORY_OVERHEAD.
+ *
+ * A value less than the default value leaves reserved blocks without a
+ * statically allocated descriptor. Their descriptors come from slabs in the
+ * memory of the RTEMS Workspace. If the value is zero, the RTEMS Workspace
+ * reserves the memory of three more slabs than with the default value.
+ * Otherwise, it reserves no memory for these slabs. The application adds the
+ * memory of further slabs with @ref CONFIGURE_MEMORY_OVERHEAD. Each block
+ * without a statically allocated descriptor needs two descriptors.
+ *
+ * A configuration which reserves no block gets an empty RTEMS Workspace
+ * without descriptors. Each allocation from it fails.
+ *
+ * The size of a slab is 512 times the size of a pointer. Each slab holds one
+ * descriptor for itself. The header file `<rtems/confdefs.h>` rounds the count
+ * up to whole slabs.
+ * @endparblock
+ */
+#define CONFIGURE_WORKSPACE_DESCRIPTOR_COUNT
 
 /* Find related documentation with spec:/acfg/if/zero-workspace-automatically */
 
