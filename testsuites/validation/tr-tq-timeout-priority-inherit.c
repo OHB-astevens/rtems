@@ -48,6 +48,7 @@
  *   spec:/score/tq/req/timeout-priority-inherit
  *
  * @ingroup TestsuitesValidationNoClock1
+ * @ingroup TestsuitesValidationNoClock2
  *
  * @brief Tests the action requirement.
  *

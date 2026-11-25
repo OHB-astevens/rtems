@@ -44,6 +44,7 @@
  * @defgroup ScoreSemReqSurrender spec:/score/sem/req/surrender
  *
  * @ingroup TestsuitesValidationNoClock1
+ * @ingroup TestsuitesValidationNoClock2
  *
  * @brief Tests the action requirement.
  *

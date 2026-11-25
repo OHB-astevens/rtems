@@ -50,7 +50,7 @@
 /**
  * @defgroup CPthreadReqMutexLock spec:/c/pthread/req/mutex-lock
  *
- * @ingroup TestsuitesValidationNoClock1
+ * @ingroup TestsuitesValidationNoClock2
  *
  * @brief Tests the action requirement of pthread_mutex_lock().
  *

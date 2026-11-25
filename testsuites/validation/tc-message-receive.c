@@ -48,7 +48,7 @@
 /**
  * @defgroup RtemsMessageReqReceive spec:/rtems/message/req/receive
  *
- * @ingroup TestsuitesValidationNoClock1
+ * @ingroup TestsuitesValidationNoClock2
  *
  * @brief Tests the action requirement of rtems_message_queue_receive().
  *
