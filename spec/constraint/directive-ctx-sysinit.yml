@@ -7,5 +7,6 @@ links:
   uid: /req/usage-constraints
 rationale: null
 text: |
-  The directive may be called from within system initialization context.
+  The directive may be called from within system initialization context after the
+  system initialization initialized the objects of the directive.
 type: constraint
