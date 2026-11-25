@@ -9,9 +9,7 @@ enabled-by:
   not: RTEMS_QUAL
 includes: []
 install: []
-links:
-- role: build-dependency
-  uid: ../../objmem
+links: []
 source:
 - bsps/riscv/noel/console/console.c
 - bsps/riscv/noel/start/amba.c
