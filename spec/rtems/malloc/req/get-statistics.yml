@@ -1,0 +1,219 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/get-statistics
+post-conditions:
+- name: Status
+  states:
+  - name: Ok
+    test-code: |
+      T_eq_int( ctx->status, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/get-statistics:/name} shall be
+      equal to zero.
+  - name: Inval
+    test-code: |
+      T_eq_int( ctx->status, EINVAL );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/get-statistics:/name} shall be
+      equal to ${/c/errno/if/einval:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: StatsVar
+  states:
+  - name: Set
+    test-code: |
+      T_eq_u64( ctx->stats.lifetime_allocated, ctx->expected.lifetime_allocated );
+      T_eq_u64( ctx->stats.lifetime_freed, ctx->expected.lifetime_freed );
+      T_eq_sz( ctx->stats.size, ctx->expected.size );
+      T_eq_sz( ctx->stats.free_size, ctx->expected.free_size );
+      T_eq_sz( ctx->stats.largest_free_size, ctx->expected_largest_free_size );
+      T_eq_sz( ctx->stats.min_free_size, ctx->expected.min_free_size );
+      T_eq_u32( ctx->stats.free_blocks, ctx->expected.free_blocks );
+      T_eq_u32( ctx->stats.max_free_blocks, ctx->expected.max_free_blocks );
+      T_eq_u32( ctx->stats.used_blocks, ctx->expected.used_blocks );
+      T_eq_u32( ctx->stats.allocs, ctx->expected.allocs );
+      T_eq_u32( ctx->stats.failed_allocs, ctx->expected.failed_allocs );
+      T_eq_u32( ctx->stats.frees, ctx->expected.frees );
+      T_eq_u32( ctx->stats.resizes, ctx->expected.resizes );
+    text: |
+      The object referenced by the `stats` parameter shall contain the statistics of
+      the ${/score/heap/glossary/c-program-heap:/term}.
+  - name: Nop
+    test-code: |
+      T_eq_u32( ctx->stats.allocs, UINT32_MAX );
+    text: |
+      Objects referenced by the `stats` parameter in past calls to
+      ${../if/get-statistics:/name} shall not be accessed by the
+      ${../if/get-statistics:/name} call.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Stats
+  states:
+  - name: Valid
+    test-code: |
+      ctx->stats_ptr = &ctx->stats;
+    text: |
+      While the `stats` parameter references an object of type
+      ${/rtems/workspace/if/heap-statistics:/name}.
+  - name: 'Null'
+    test-code: |
+      ctx->stats_ptr = NULL;
+    text: |
+      While the `stats` parameter is equal to ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Context
+  states:
+  - name: Static
+    test-code: |
+      ctx->call_context = HEAP_CALL_STATIC;
+    text: |
+      While the function is called from within system initialization context, while
+      the system initialization did not initialize the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: SysInit
+    test-code: |
+      ctx->call_context = HEAP_CALL_SYSINIT;
+    text: |
+      While the function is called from within system initialization context, while
+      the system initialization initialized the
+      ${/score/heap/glossary/c-program-heap:/term}.
+  - name: Task
+    test-code: |
+      ctx->call_context = HEAP_CALL_TASK;
+    text: |
+      While the function is called from within task context.
+  - name: Isr
+    test-code: |
+      ctx->call_context = HEAP_CALL_ISR;
+    text: |
+      While the function is called from within interrupt context.
+  - name: Fatal
+    test-code: |
+      ctx->call_context = HEAP_CALL_FATAL;
+    text: |
+      While the function is called from within fatal context.
+  test-epilogue: null
+  test-prologue: null
+rationale: null
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  HeapCallInContext( ctx->call_context, CallAction, ctx );
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member contains the heap of the test.
+  description: null
+  member: |
+    HeapContext heap
+- brief: |
+    This member contains the ${/glossary/returnvalue:/term} of the
+    ${../if/get-statistics:/name} call.
+  description: null
+  member: |
+    int status
+- brief: |
+    This member provides the object referenced by the `stats` parameter.
+  description: null
+  member: |
+    rtems_heap_statistics stats
+- brief: |
+    This member specifies the `stats` parameter value.
+  description: null
+  member: |
+    rtems_heap_statistics *stats_ptr
+- brief: |
+    This member specifies the calling context of the call.
+  description: null
+  member: |
+    HeapCallContext call_context
+- brief: |
+    This member contains the statistics of the
+    ${/score/heap/glossary/c-program-heap:/term} after the call.
+  description: null
+  member: |
+    Heap_Statistics expected
+- brief: |
+    This member contains the size of the largest free block of the
+    ${/score/heap/glossary/c-program-heap:/term} after the call.
+  description: null
+  member: |
+    uintptr_t expected_largest_free_size
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- stdint.h
+- string.h
+- rtems/malloc.h
+test-local-includes:
+- tx-heap.h
+- tx-support.h
+test-prepare: |
+  void     *ptr;
+  uintptr_t old_size;
+
+  memset( &ctx->stats, 0xff, sizeof( ctx->stats ) );
+  HeapReset( &ctx->heap );
+  ptr = _RBHeap_Allocate( &_Malloc_Heap, 1 );
+  T_quiet_not_null( ptr );
+  T_quiet_eq_int(
+    _RBHeap_Resize( &_Malloc_Heap, ptr, 2 * RBHEAP_MIN_SIZE, &old_size ),
+    RBHEAP_RESIZE_SUCCESSFUL
+  );
+  T_quiet_null( _RBHeap_Allocate( &_Malloc_Heap, HEAP_AREA_SIZE ) );
+  ptr = _RBHeap_Allocate( &_Malloc_Heap, 1 );
+  T_quiet_true( _RBHeap_Free( &_Malloc_Heap, ptr ) );
+test-setup:
+  brief: null
+  code: |
+    HeapInstall( &ctx->heap );
+  description: null
+test-stop: null
+test-support: |
+  static void CallAction( void *arg )
+  {
+    ${.:/test-context-type} *ctx;
+
+    ctx = arg;
+    ctx->status = malloc_get_statistics( ctx->stats_ptr );
+    _RBHeap_Get_statistics( &_Malloc_Heap, &ctx->expected );
+    ctx->expected_largest_free_size = _RBHeap_Get_largest_free_size(
+      &_Malloc_Heap
+    );
+  }
+test-target: testsuites/validation/tc-mem-get-statistics.c
+test-teardown:
+  brief: null
+  code: |
+    HeapRestore( &ctx->heap );
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status: Ok
+    StatsVar: Set
+  pre-conditions:
+    Stats:
+    - Valid
+    Context: all
+- enabled-by: true
+  post-conditions:
+    Status: Inval
+    StatsVar: Nop
+  pre-conditions:
+    Stats:
+    - 'Null'
+    Context: all
+type: requirement
