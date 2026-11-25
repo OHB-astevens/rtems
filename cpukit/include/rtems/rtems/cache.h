@@ -96,7 +96,8 @@ extern "C" {
  *   Applications which are restricted to only use interfaces of the
  *   pre-qualified feature set of RTEMS shall not use the directive.
  *
- * - The directive may be called from within system initialization context.
+ * - The directive may be called from within system initialization context
+ *   after the system initialization initialized the objects of the directive.
  *
  * - The directive may be called from within device driver initialization
  *   context.
