@@ -616,7 +616,6 @@ source:
 - cpukit/score/src/interr.c
 - cpukit/score/src/isr.c
 - cpukit/score/src/isrisinprogress.c
-- cpukit/score/src/memoryallocate.c
 - cpukit/score/src/mutex.c
 - cpukit/score/src/objectallocate.c
 - cpukit/score/src/objectallocatenone.c
