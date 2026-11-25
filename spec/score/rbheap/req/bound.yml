@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: |
+  Only SMP configurations have processor blocks.
+requirement-type: functional
+text: |
+  Where the heap has processor blocks, while the current processor has a spare
+  bound descriptor, while the bin of the size class of a used block on the
+  current processor is not full, when the used block of at most the maximum size
+  of a processor block is freed through the processor blocks, the heap shall keep
+  the block as a used block described by a bound descriptor of the current
+  processor.
+type: requirement

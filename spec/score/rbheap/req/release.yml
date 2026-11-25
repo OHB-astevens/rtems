@@ -1,0 +1,25 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: |
+  One allocation, free or resize moves at most four descriptors, so the release
+  of a slab spreads over several operations. The descriptors of one more slab
+  keep an allocation and a free at the bound of the reserve from carving and
+  releasing a slab each time. As a consequence, the state of the heap depends on
+  its history. After the free of the blocks of a load, the heap may keep one slab
+  more than before the load. Its free size may then stay below the free size
+  before the load by up to the size of one slab. The slab which the heap drains
+  stays used until later operations complete the drain. Until then, the free size
+  may stay below by up to the size of two slabs.
+requirement-type: functional
+text: |
+  While the slabs inside the memory areas of the heap hold more descriptors than
+  the reserve and one more slab need, when the heap frees or resizes a used
+  block, the heap shall move live descriptors of the slab with the fewest live
+  descriptors to other slabs and free that slab once it holds no live descriptor.
+type: requirement
