@@ -37,4 +37,5 @@ source:
 - bsps/shared/cache/nocache.c
 - bsps/shared/grlib/uart/apbuart_polled.c
 - bsps/shared/irq/irq-default-handler.c
+- bsps/shared/start/mallocinitone.c
 type: build
