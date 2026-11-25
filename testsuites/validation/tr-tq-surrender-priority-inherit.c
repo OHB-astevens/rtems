@@ -914,10 +914,10 @@ static void ScoreTqReqSurrenderPriorityInherit_Post_Dequeue_Check(
   switch ( state ) {
     case ScoreTqReqSurrenderPriorityInherit_Post_Dequeue_Priority: {
       /*
-       * The first thread in priority order shall be dequeued from the thread
-       * queue.
+       * The thread queue surrender operation shall dequeue a thread as
+       * specified by spec:/score/tq/req/surrender-priority.
        */
-      /* Validation is done by spec:/score/tq/req/enqueue-priority */
+      /* Validation is done by spec:/score/tq/req/surrender-priority */
       break;
     }
 
