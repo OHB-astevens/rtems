@@ -15,6 +15,7 @@ actions:
     - defaultconfig01
     - dhrystone
     - dup2
+    - fatal-workspace-too-large-tls-size
     - fcntl
     - fileio
     - flockfile
@@ -124,6 +125,7 @@ actions:
     - unlink
     - utf8proc01
     - validation-heap-0
+    - validation-heap-1
     - vfork
     - wait
     - waitpid
