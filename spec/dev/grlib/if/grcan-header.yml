@@ -11,6 +11,9 @@ links:
   uid: ../../if/domain
 - role: interface-ingroup
   uid: grcan
+- enabled-by: true
+  role: interface-include
+  uid: grcan-message-header
 path: grlib/grcan-regs.h
 prefix: bsps/include
 type: interface

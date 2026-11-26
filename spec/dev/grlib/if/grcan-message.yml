@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 brief: |
-  This structure defines the ${.:/register-block-group} message memory map.
+  This structure defines the ${.:/register-block-group} descriptor memory map.
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
 definition:
@@ -24,7 +24,11 @@ definition:
     name: DATA_4_5_6_7
   offset: 0xc
   variants: []
-description: null
+description: |
+  The GRCAN and the GRCANFD use this layout for a message descriptor. The GRCAN
+  reserves bit 25 and bit 26 of the FLAGS_1 word, so the BRS and FDF fields apply
+  to the GRCANFD only. For the GRCAN, a DLC value above 8 is illegal, see table
+  628 on page 581.
 enabled-by: true
 identifier: RTEMSDeviceGRCANMessage
 index-entries: []
@@ -33,7 +37,7 @@ links:
 - role: interface-ingroup
   uid: group
 - role: interface-placement
-  uid: grcan-header
+  uid: grcan-message-header
 - role: reference
   uid: /ref/ip/gaisler/grip-2026-3
 name: grcan_message
@@ -76,7 +80,7 @@ registers:
   brief: |
     Message Identifier Word
   description: null
-  locator: table 628, page 581
+  locator: table 634, page 590
   name: FLAGS_0
   width: 32
 - bits:
@@ -137,22 +141,53 @@ registers:
       width: 8
     - brief: null
       description: null
-      kind: uint
+      kind: bool
+      name: BRS
+      properties:
+      - r
+      - w
+      start: 25
+      width: 1
+    - brief: null
+      description: null
+      kind: bool
+      name: FDF
+      properties:
+      - r
+      - w
+      start: 26
+      width: 1
+    - brief: null
+      description: null
+      enum:
+        BYTES_0: 0
+        BYTES_1: 1
+        BYTES_12: 9
+        BYTES_16: 10
+        BYTES_2: 2
+        BYTES_20: 11
+        BYTES_24: 12
+        BYTES_3: 3
+        BYTES_32: 13
+        BYTES_4: 4
+        BYTES_48: 14
+        BYTES_5: 5
+        BYTES_6: 6
+        BYTES_64: 15
+        BYTES_7: 7
+        BYTES_8: 8
+      kind: enum
       name: DLC
       properties:
       - r
       - w
-      range:
-      - 0
-      - 8
       start: 28
-      unit: bytes
       width: 4
     variants: []
   brief: |
     Message Status and Length Word
   description: null
-  locator: table 628, page 581
+  locator: table 634, page 590
   name: FLAGS_1
   width: 32
 - bits:
@@ -170,7 +205,7 @@ registers:
   brief: |
     Message Data Word for Byte 0 to Byte 3
   description: null
-  locator: table 628, page 581
+  locator: table 634, page 590
   name: DATA_0_1_2_3
   width: 32
 - bits:
@@ -188,7 +223,7 @@ registers:
   brief: |
     Message Data Word for Byte 4 to Byte 7
   description: null
-  locator: table 628, page 581
+  locator: table 634, page 590
   name: DATA_4_5_6_7
   width: 32
 type: interface
