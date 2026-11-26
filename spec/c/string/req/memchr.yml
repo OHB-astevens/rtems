@@ -65,42 +65,37 @@ pre-conditions:
       ctx->len = ctx->n;
     text: |
       While the size specified by ${../if/memchr:/params[2]/name} is equal to one.
-  - name: Short
+  - name: More
+    representatives:
+    - name: Two
+      test-code: |
+        ctx->n = 2;
+    - name: WordMinusTwo
+      test-code: |
+        ctx->n = sizeof( long ) - 2;
+    - name: WordMinusOne
+      test-code: |
+        ctx->n = sizeof( long ) - 1;
+    - name: Word
+      test-code: |
+        ctx->n = sizeof( long );
+    - name: WordPlusOne
+      test-code: |
+        ctx->n = sizeof( long ) + 1;
+    - name: WordPlusTwo
+      test-code: |
+        ctx->n = sizeof( long ) + 2;
+    - name: FiveWords
+      test-code: |
+        ctx->n = 5 * sizeof( long ) + 1;
+    - name: Max
+      test-code: |
+        ctx->n = 14 * sizeof( long );
     test-code: |
-      ctx->n = 2;
       ctx->len = ctx->n;
     text: |
       While the size specified by ${../if/memchr:/params[2]/name} is greater than
-      one, while the size specified by ${../if/memchr:/params[2]/name} is less than
-      the size of type long minus one.
-  - name: BelowWord
-    test-code: |
-      ctx->n = sizeof( long ) - 1;
-      ctx->len = ctx->n;
-    text: |
-      While the size specified by ${../if/memchr:/params[2]/name} is equal to the
-      size of type long minus one.
-  - name: Word
-    test-code: |
-      ctx->n = sizeof( long );
-      ctx->len = ctx->n;
-    text: |
-      While the size specified by ${../if/memchr:/params[2]/name} is equal to the
-      size of type long.
-  - name: AboveWord
-    test-code: |
-      ctx->n = sizeof( long ) + 1;
-      ctx->len = ctx->n;
-    text: |
-      While the size specified by ${../if/memchr:/params[2]/name} is equal to the
-      size of type long plus one.
-  - name: Long
-    test-code: |
-      ctx->n = 5 * sizeof( long ) + 1;
-      ctx->len = ctx->n;
-    text: |
-      While the size specified by ${../if/memchr:/params[2]/name} is greater than the
-      size of type long plus one.
+      one.
   test-epilogue: null
   test-prologue: null
 - name: Bound
@@ -131,29 +126,24 @@ pre-conditions:
     text: |
       While the memory area referenced by the ${../if/memchr:/params[0]/name}
       parameter starts at an address which is aligned to the size of type long.
-  - name: AboveAligned
-    test-code: |
-      ctx->s = &ctx->buf[ sizeof( long ) + 1 ];
+  - name: Unaligned
+    representatives:
+    - name: One
+      test-code: |
+        ctx->s = &ctx->buf[ sizeof( long ) + 1 ];
+    - name: Two
+      test-code: |
+        ctx->s = &ctx->buf[ sizeof( long ) + 2 ];
+    - name: WordMinusTwo
+      test-code: |
+        ctx->s = &ctx->buf[ sizeof( long ) + sizeof( long ) - 2 ];
+    - name: WordMinusOne
+      test-code: |
+        ctx->s = &ctx->buf[ sizeof( long ) + sizeof( long ) - 1 ];
+    test-code: null
     text: |
       While the memory area referenced by the ${../if/memchr:/params[0]/name}
-      parameter starts one byte above an address which is aligned to the size of type
-      long.
-  - name: Between
-    test-code: |
-      ctx->s = &ctx->buf[ sizeof( long ) + 2 ];
-    text: |
-      While the memory area referenced by the ${../if/memchr:/params[0]/name}
-      parameter starts more than one byte above an address which is aligned to the
-      size of type long, while the memory area referenced by the
-      ${../if/memchr:/params[0]/name} parameter starts more than one byte below the
-      next address which is aligned to the size of type long.
-  - name: BelowAligned
-    test-code: |
-      ctx->s = &ctx->buf[ sizeof( long ) + sizeof( long ) - 1 ];
-    text: |
-      While the memory area referenced by the ${../if/memchr:/params[0]/name}
-      parameter starts one byte below an address which is aligned to the size of type
-      long.
+      parameter starts at an address which is not aligned to the size of type long.
   test-epilogue: null
   test-prologue: null
 - name: C
@@ -165,17 +155,45 @@ pre-conditions:
       While the value of the ${../if/memchr:/params[1]/name} parameter is in the
       range of the type `unsigned char`.
   - name: Negative
-    test-code: |
-      ctx->c = TARGET - ( UCHAR_MAX + 1 );
+    representatives:
+    - name: Near
+      test-code: |
+        ctx->c = TARGET - ( UCHAR_MAX + 1 );
+    - name: Min
+      test-code: |
+        ctx->c = INT_MIN + TARGET;
+    test-code: null
     text: |
       While the value of the ${../if/memchr:/params[1]/name} parameter is less than
       zero.
   - name: Greater
-    test-code: |
-      ctx->c = TARGET + ( UCHAR_MAX + 1 );
+    representatives:
+    - name: Near
+      test-code: |
+        ctx->c = TARGET + ( UCHAR_MAX + 1 );
+    - name: Max
+      test-code: |
+        ctx->c = INT_MAX - UCHAR_MAX + TARGET;
+    test-code: null
     text: |
       While the value of the ${../if/memchr:/params[1]/name} parameter is greater
       than the maximum value of the type `unsigned char`.
+  test-epilogue: null
+  test-prologue: null
+- name: Content
+  states:
+  - name: Any
+    representatives:
+    - name: AllOnes
+      test-code: |
+        memset( ctx->buf, 0xff, sizeof( ctx->buf ) );
+    - name: Zero
+      test-code: |
+        memset( ctx->buf, 0x00, sizeof( ctx->buf ) );
+    test-code: null
+    text: |
+      While the memory area referenced by the ${../if/memchr:/params[0]/name}
+      parameter holds any bytes.
   test-epilogue: null
   test-prologue: null
 - name: Match
@@ -190,24 +208,37 @@ pre-conditions:
       in the object which contains it is equal to the value of the
       ${../if/memchr:/params[1]/name} parameter converted to `unsigned char`.
   - name: One
-    test-code: |
-      ctx->s[ ctx->len - 1 ] = TARGET;
-      ctx->expected = &ctx->s[ ctx->len - 1 ];
+    representatives:
+    - name: First
+      test-code: |
+        ctx->s[ 0 ] = TARGET;
+        ctx->expected = &ctx->s[ 0 ];
+    - name: Last
+      test-code: |
+        ctx->s[ ctx->len - 1 ] = TARGET;
+        ctx->expected = &ctx->s[ ctx->len - 1 ];
+    test-code: null
     text: |
       While exactly one byte which lies in the first ${../if/memchr:/params[2]/name}
       bytes of the memory area referenced by the ${../if/memchr:/params[0]/name}
       parameter and in the object which contains it is equal to the value of the
       ${../if/memchr:/params[1]/name} parameter converted to `unsigned char`.
   - name: Several
-    test-code: |
-      if ( ctx->len > 2 ) {
-        ctx->s[ 1 ] = TARGET;
-        ctx->expected = &ctx->s[ 1 ];
-      } else {
+    representatives:
+    - name: Start
+      test-code: |
         ctx->s[ 0 ] = TARGET;
         ctx->expected = &ctx->s[ 0 ];
-      }
-
+    - name: Inner
+      test-code: |
+        if ( ctx->len > 2 ) {
+          ctx->s[ 1 ] = TARGET;
+          ctx->expected = &ctx->s[ 1 ];
+        } else {
+          ctx->s[ 0 ] = TARGET;
+          ctx->expected = &ctx->s[ 0 ];
+        }
+    test-code: |
       ctx->s[ ctx->len - 1 ] = TARGET;
     text: |
       While more than one byte which lies in the first
@@ -218,47 +249,62 @@ pre-conditions:
   test-epilogue: null
   test-prologue: null
 rationale: |
-  Dimension N covers the size, 7 states. ${/ref/std/c23/memchr:/name} searches
-  the bytes of the memory area. A size of zero leaves no byte to search. The
-  implementation of the pre-qualified library compares the size against zero and
-  the size of type long. The states Zero and One hold the boundary zero and the
-  value above it. The other boundary has a state for the value below it, at it
-  and above it. The states Short and Long hold the values between and after these
-  states.
+  Dimension N covers the size, 3 states. ${/ref/std/c23/memchr:/name} searches
+  the bytes of the memory area. A size of zero leaves no byte to search, and a
+  size of one holds at most one match. The implementation of the pre-qualified
+  library compares the size against zero and the size of type long. The More
+  state takes the size two and the size of type long. It also takes the sizes one
+  and two below and above the size of type long. Five times this size plus one
+  and fourteen times this size follow. The last size is the largest which the
+  buffer holds.
 
   Dimension Bound covers the size relative to the end of the object which
   contains the memory area, 2 states. The search reads the bytes in sequence and
   stops at the first match. A size beyond the end of the object is therefore
   defined, if a match precedes that end.
 
-  Dimension Alignment covers the start address of the memory area, 4 states. The
+  Dimension Alignment covers the start address of the memory area, 2 states. The
   implementation searches the bytes before the first aligned address one at a
   time. The offset of the start address to the preceding aligned address ranges
-  from zero to the size of type long minus one. The states Aligned and
-  AboveAligned hold the boundary zero and the value above it. The state
-  BelowAligned holds the largest offset. The state Between holds the offsets
-  between them.
+  from zero to the size of type long minus one. The Unaligned state takes the
+  offsets one and two and the offsets two and one below the size of type long.
+
+  The representative product of N and Alignment runs each size with each offset.
+  The word loop of the implementation needs the size and the start address at the
+  same time.
 
   Dimension C covers the value of the character, 3 states.
   ${/ref/std/c23/memchr:/name} converts it to `unsigned char`. The conversion
   keeps a value of that range. It changes a negative value and a value beyond the
-  maximum of the type.
+  maximum of the type. The Negative state takes the value of the character minus
+  256 and the minimum of type int plus this value. The Greater state takes the
+  value plus 256 and the maximum of type int minus 255 plus this value. Each of
+  these values converts to the same `unsigned char`.
+
+  Dimension Content covers the bytes of the memory area, 1 state.
+  ${/ref/std/c23/memchr:/name} compares each byte with the character, so the
+  bytes are an input. The Any state takes the bytes 0x00 and 0xFF, the edges of
+  the range of a byte. A search which stops at a null character fails for the
+  byte 0x00. The representative Zero comes last, so it runs with each
+  representative of the other conditions except the first.
 
   Dimension Match covers the count of matching bytes, 3 states.
   ${/ref/std/c23/memchr:/name} locates the first occurrence. Several matches
-  select one of them. A memory area of size zero holds no match.
+  select one of them. A memory area of size zero holds no match. The One state
+  places the match at the first and at the last byte. The Several state places
+  the first match at the first byte or after it.
 
   ${/ref/std/posix-2024/memchr:/name} states that the function does not change
   ${/c/errno/if/errno:/name} on valid input.
 references: []
+representative-products:
+- - N
+  - Alignment
 requirement-type: functional
 skip-reasons:
   BeyondNeedsMatch: |
     A size beyond the end of the object is defined only if a match precedes that
     end.
-  BeyondStopsAtMatch: |
-    The search stops at the first match, so the bytes beyond the match do not
-    change the result. The Long state covers a size beyond the end of the object.
   OneByteHoldsOneMatch: |
     A memory area of size one holds at most one match.
   ZeroIsInside: |
@@ -325,13 +371,15 @@ test-context:
 test-context-support: null
 test-description: |
   The memory area starts inside a buffer filled with a byte which differs from
-  the byte to locate. Where the memory area holds more than two bytes, the second
-  byte holds a second match. Otherwise the first byte holds it. The second byte
-  lies in the first block of an aligned memory area and starts the first block of
-  a memory area which starts one byte below an aligned address. It lies before
-  the first block of the other memory areas. A memory area without a match has
-  the byte to locate immediately before and after it. A size beyond the object
-  places the matches as the long size does.
+  the byte to locate. The state One places the match at the first or the last
+  byte. The state Several places a match at the last byte and the first match at
+  the first byte or, where the memory area holds more than two bytes, at the
+  second byte. The second byte lies in the first block of an aligned memory area
+  and starts the first block of a memory area which starts one byte below an
+  aligned address. It lies before the first block of the other memory areas. A
+  memory area without a match has the byte to locate immediately before and after
+  it. A size beyond the object places the matches as the representative of the
+  state More does.
 test-header: null
 test-includes:
 - errno.h
@@ -341,7 +389,6 @@ test-includes:
 - string.h
 test-local-includes: []
 test-prepare: |
-  memset( ctx->buf, FILL, sizeof( ctx->buf ) );
   ctx->s = NULL;
   ctx->c = 0;
   ctx->n = 0;
@@ -351,8 +398,6 @@ test-prepare: |
 test-setup: null
 test-stop: null
 test-support: |
-  #define FILL 0x11
-
   #define TARGET 0xa5
 test-target: testsuites/validation/tc-string-memchr.c
 test-teardown: null
@@ -370,6 +415,7 @@ transition-map:
     - Inside
     Alignment: all
     C: all
+    Content: all
     Match:
     - None
 - enabled-by: true
@@ -380,15 +426,12 @@ transition-map:
   pre-conditions:
     N:
     - One
-    - Short
-    - BelowWord
-    - Word
-    - AboveWord
-    - Long
+    - More
     Bound:
     - Inside
     Alignment: all
     C: all
+    Content: all
     Match:
     - One
 - enabled-by: true
@@ -398,15 +441,12 @@ transition-map:
     Errno: Nop
   pre-conditions:
     N:
-    - Short
-    - BelowWord
-    - Word
-    - AboveWord
-    - Long
+    - More
     Bound:
     - Inside
     Alignment: all
     C: all
+    Content: all
     Match:
     - Several
 - enabled-by: true
@@ -416,11 +456,12 @@ transition-map:
     Errno: Nop
   pre-conditions:
     N:
-    - Long
+    - More
     Bound:
     - Beyond
     Alignment: all
     C: all
+    Content: all
     Match:
     - One
     - Several
@@ -433,6 +474,7 @@ transition-map:
     - Inside
     Alignment: all
     C: all
+    Content: all
     Match:
     - One
     - Several
@@ -445,17 +487,19 @@ transition-map:
     - Inside
     Alignment: all
     C: all
+    Content: all
     Match:
     - Several
 - enabled-by: true
   post-conditions: BeyondNeedsMatch
   pre-conditions:
     N:
-    - Long
+    - More
     Bound:
     - Beyond
     Alignment: all
     C: all
+    Content: all
     Match:
     - None
 - enabled-by: true
@@ -467,6 +511,7 @@ transition-map:
     - Beyond
     Alignment: all
     C: all
+    Content: all
     Match: all
 - enabled-by: true
   post-conditions: BeyondNeedsMatch
@@ -477,18 +522,6 @@ transition-map:
     - Beyond
     Alignment: all
     C: all
-    Match: all
-- enabled-by: true
-  post-conditions: BeyondStopsAtMatch
-  pre-conditions:
-    N:
-    - Short
-    - BelowWord
-    - Word
-    - AboveWord
-    Bound:
-    - Beyond
-    Alignment: all
-    C: all
+    Content: all
     Match: all
 type: requirement
