@@ -28,6 +28,7 @@ actions:
     - unlimited
     - utf8proc01
     - validation-heap-0
+    - validation-heap-2
 - set-test-state:
     reason: These are too large to link with Debug enabled
     state: exclude

@@ -126,6 +126,7 @@ actions:
     - utf8proc01
     - validation-heap-0
     - validation-heap-1
+    - validation-heap-2
     - vfork
     - wait
     - waitpid
