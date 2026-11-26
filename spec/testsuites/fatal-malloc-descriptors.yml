@@ -1,0 +1,34 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: validation
+test-brief: |
+  This validation test suite contains a test case which triggers a fatal error
+  during system initialization.
+test-code: |
+  const char rtems_test_name[] = "${.:/test-suite-name}";
+
+  #define FATAL_SYSINIT_RUN RtemsMallocValFatalDescriptors_Run
+
+  #define CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER
+
+  #define CONFIGURE_MAXIMUM_TASKS 1
+
+  #include <rtems/score/wkspacedata.h>
+
+  static char descriptor_area[ 1 ];
+
+  void *const _Malloc_Descriptor_begin = descriptor_area;
+
+  const uintptr_t _Malloc_Descriptor_size = sizeof( descriptor_area );
+
+  #include "ts-fatal-sysinit.h"
+test-description: null
+test-includes: []
+test-local-includes:
+- tr-fatal-malloc-descriptors.h
+test-target: testsuites/validation/ts-fatal-malloc-descriptors.c
+type: test-suite
