@@ -19,7 +19,9 @@ install:
   - bsps/include/grlib/ftmctrl-regs.h
   - bsps/include/grlib/gptimer-regs.h
   - bsps/include/grlib/gr1553b-regs.h
+  - bsps/include/grlib/grcan-message.h
   - bsps/include/grlib/grcan-regs.h
+  - bsps/include/grlib/grcanfd-regs.h
   - bsps/include/grlib/grclkgate-regs.h
   - bsps/include/grlib/grethgbit-regs.h
   - bsps/include/grlib/grgpio-regs.h
