@@ -22,6 +22,7 @@ install:
   - bsps/include/grlib/grcan-message.h
   - bsps/include/grlib/grcan-regs.h
   - bsps/include/grlib/grcanfd-regs.h
+  - bsps/include/grlib/grdmac2-regs.h
   - bsps/include/grlib/grclkgate-regs.h
   - bsps/include/grlib/grethgbit-regs.h
   - bsps/include/grlib/grgpio-regs.h
