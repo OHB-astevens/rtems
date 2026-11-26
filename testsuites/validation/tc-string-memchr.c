@@ -51,13 +51,15 @@
  * @brief Tests the action requirement of memchr().
  *
  * The memory area starts inside a buffer filled with a byte which differs from
- * the byte to locate. Where the memory area holds more than two bytes, the
- * second byte holds a second match. Otherwise the first byte holds it. The
- * second byte lies in the first block of an aligned memory area and starts the
- * first block of a memory area which starts one byte below an aligned address.
- * It lies before the first block of the other memory areas. A memory area
- * without a match has the byte to locate immediately before and after it. A
- * size beyond the object places the matches as the long size does.
+ * the byte to locate. The state One places the match at the first or the last
+ * byte. The state Several places a match at the last byte and the first match
+ * at the first byte or, where the memory area holds more than two bytes, at
+ * the second byte. The second byte lies in the first block of an aligned
+ * memory area and starts the first block of a memory area which starts one
+ * byte below an aligned address. It lies before the first block of the other
+ * memory areas. A memory area without a match has the byte to locate
+ * immediately before and after it. A size beyond the object places the matches
+ * as the representative of the state More does.
  *
  * @{
  */
@@ -65,11 +67,7 @@
 typedef enum {
   CStringReqMemchr_Pre_N_Zero,
   CStringReqMemchr_Pre_N_One,
-  CStringReqMemchr_Pre_N_Short,
-  CStringReqMemchr_Pre_N_BelowWord,
-  CStringReqMemchr_Pre_N_Word,
-  CStringReqMemchr_Pre_N_AboveWord,
-  CStringReqMemchr_Pre_N_Long,
+  CStringReqMemchr_Pre_N_More,
   CStringReqMemchr_Pre_N_NA
 } CStringReqMemchr_Pre_N;
 
@@ -81,9 +79,7 @@ typedef enum {
 
 typedef enum {
   CStringReqMemchr_Pre_Alignment_Aligned,
-  CStringReqMemchr_Pre_Alignment_AboveAligned,
-  CStringReqMemchr_Pre_Alignment_Between,
-  CStringReqMemchr_Pre_Alignment_BelowAligned,
+  CStringReqMemchr_Pre_Alignment_Unaligned,
   CStringReqMemchr_Pre_Alignment_NA
 } CStringReqMemchr_Pre_Alignment;
 
@@ -93,6 +89,11 @@ typedef enum {
   CStringReqMemchr_Pre_C_Greater,
   CStringReqMemchr_Pre_C_NA
 } CStringReqMemchr_Pre_C;
+
+typedef enum {
+  CStringReqMemchr_Pre_Content_Any,
+  CStringReqMemchr_Pre_Content_NA
+} CStringReqMemchr_Pre_Content;
 
 typedef enum {
   CStringReqMemchr_Pre_Match_None,
@@ -123,6 +124,7 @@ typedef struct {
   uint16_t Pre_Bound_NA : 1;
   uint16_t Pre_Alignment_NA : 1;
   uint16_t Pre_C_NA : 1;
+  uint16_t Pre_Content_NA : 1;
   uint16_t Pre_Match_NA : 1;
   uint16_t Post_Result : 2;
   uint16_t Post_Area : 1;
@@ -184,7 +186,23 @@ typedef struct {
     /**
      * @brief This member defines the pre-condition states for the next action.
      */
-    size_t pcs[ 5 ];
+    size_t pcs[ 6 ];
+
+    /**
+     * @brief This member defines the representative index for the next action.
+     */
+    size_t rep;
+
+    /**
+     * @brief If this member is true, then the current run of the
+     *   representatives should be skipped.
+     */
+    bool skip_rep;
+
+    /**
+     * @brief This member records the representatives which ran.
+     */
+    bool rep_ran[ 35 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -211,31 +229,353 @@ typedef struct {
 
 static CStringReqMemchr_Context CStringReqMemchr_Instance;
 
-static const char *const CStringReqMemchr_PreDesc_N[] =
-  { "Zero", "One", "Short", "BelowWord", "Word", "AboveWord", "Long", "NA" };
+static const char *const CStringReqMemchr_PreDesc_N[] = {
+  "Zero",
+  "One",
+  "MoreTwo",
+  "MoreWordMinusTwo",
+  "MoreWordMinusOne",
+  "MoreWord",
+  "MoreWordPlusOne",
+  "MoreWordPlusTwo",
+  "MoreFiveWords",
+  "MoreMax",
+  "NA"
+};
 
 static const char *const CStringReqMemchr_PreDesc_Bound[] =
   { "Inside", "Beyond", "NA" };
 
-static const char *const CStringReqMemchr_PreDesc_Alignment[] =
-  { "Aligned", "AboveAligned", "Between", "BelowAligned", "NA" };
+static const char *const CStringReqMemchr_PreDesc_Alignment[] = {
+  "Aligned",
+  "UnalignedOne",
+  "UnalignedTwo",
+  "UnalignedWordMinusTwo",
+  "UnalignedWordMinusOne",
+  "NA"
+};
 
-static const char *const CStringReqMemchr_PreDesc_C[] =
-  { "InRange", "Negative", "Greater", "NA" };
+static const char *const CStringReqMemchr_PreDesc_C[] = {
+  "InRange",
+  "NegativeNear",
+  "NegativeMin",
+  "GreaterNear",
+  "GreaterMax",
+  "NA"
+};
+
+static const char *const CStringReqMemchr_PreDesc_Content[] =
+  { "AnyAllOnes", "AnyZero", "NA" };
 
 static const char *const CStringReqMemchr_PreDesc_Match[] =
-  { "None", "One", "Several", "NA" };
+  { "None", "OneFirst", "OneLast", "SeveralStart", "SeveralInner", "NA" };
 
 static const char *const *const CStringReqMemchr_PreDesc[] = {
   CStringReqMemchr_PreDesc_N,
   CStringReqMemchr_PreDesc_Bound,
   CStringReqMemchr_PreDesc_Alignment,
   CStringReqMemchr_PreDesc_C,
+  CStringReqMemchr_PreDesc_Content,
   CStringReqMemchr_PreDesc_Match,
   NULL
 };
 
-#define FILL 0x11
+typedef enum {
+  CStringReqMemchr_Pre_N_More_Two,
+  CStringReqMemchr_Pre_N_More_WordMinusTwo,
+  CStringReqMemchr_Pre_N_More_WordMinusOne,
+  CStringReqMemchr_Pre_N_More_Word,
+  CStringReqMemchr_Pre_N_More_WordPlusOne,
+  CStringReqMemchr_Pre_N_More_WordPlusTwo,
+  CStringReqMemchr_Pre_N_More_FiveWords,
+  CStringReqMemchr_Pre_N_More_Max
+} CStringReqMemchr_Pre_N_More_Rep;
+
+typedef enum {
+  CStringReqMemchr_Pre_Alignment_Unaligned_One,
+  CStringReqMemchr_Pre_Alignment_Unaligned_Two,
+  CStringReqMemchr_Pre_Alignment_Unaligned_WordMinusTwo,
+  CStringReqMemchr_Pre_Alignment_Unaligned_WordMinusOne
+} CStringReqMemchr_Pre_Alignment_Unaligned_Rep;
+
+typedef enum {
+  CStringReqMemchr_Pre_C_Negative_Near,
+  CStringReqMemchr_Pre_C_Negative_Min
+} CStringReqMemchr_Pre_C_Negative_Rep;
+
+typedef enum {
+  CStringReqMemchr_Pre_C_Greater_Near,
+  CStringReqMemchr_Pre_C_Greater_Max
+} CStringReqMemchr_Pre_C_Greater_Rep;
+
+typedef enum {
+  CStringReqMemchr_Pre_Content_Any_AllOnes,
+  CStringReqMemchr_Pre_Content_Any_Zero
+} CStringReqMemchr_Pre_Content_Any_Rep;
+
+typedef enum {
+  CStringReqMemchr_Pre_Match_One_First,
+  CStringReqMemchr_Pre_Match_One_Last
+} CStringReqMemchr_Pre_Match_One_Rep;
+
+typedef enum {
+  CStringReqMemchr_Pre_Match_Several_Start,
+  CStringReqMemchr_Pre_Match_Several_Inner
+} CStringReqMemchr_Pre_Match_Several_Rep;
+
+static const uint8_t CStringReqMemchr_PreRepOffset_N[] = { 0, 1, 2, 10, 11 };
+
+static const uint8_t CStringReqMemchr_PreRepOffset_Bound[] = { 0, 1, 2, 3 };
+
+static const uint8_t CStringReqMemchr_PreRepOffset_Alignment[] =
+  { 0, 1, 5, 6 };
+
+static const uint8_t CStringReqMemchr_PreRepOffset_C[] = { 0, 1, 3, 5, 6 };
+
+static const uint8_t CStringReqMemchr_PreRepOffset_Content[] = { 0, 2, 3 };
+
+static const uint8_t CStringReqMemchr_PreRepOffset_Match[] = { 0, 1, 3, 5, 6 };
+
+static const uint8_t *const CStringReqMemchr_PreRepOffset[] = {
+  CStringReqMemchr_PreRepOffset_N,
+  CStringReqMemchr_PreRepOffset_Bound,
+  CStringReqMemchr_PreRepOffset_Alignment,
+  CStringReqMemchr_PreRepOffset_C,
+  CStringReqMemchr_PreRepOffset_Content,
+  CStringReqMemchr_PreRepOffset_Match
+};
+
+static size_t CStringReqMemchr_GetRepresentativeCountOf(
+  const CStringReqMemchr_Context *ctx,
+  size_t                          index
+)
+{
+  const uint8_t *offsets;
+  size_t         state;
+
+  offsets = CStringReqMemchr_PreRepOffset[ index ];
+  state = ctx->Map.pcs[ index ];
+
+  return offsets[ state + 1 ] - offsets[ state ];
+}
+
+static size_t CStringReqMemchr_GetProductCount_0(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  return CStringReqMemchr_GetRepresentativeCountOf( ctx, 0 ) *
+         CStringReqMemchr_GetRepresentativeCountOf( ctx, 2 );
+}
+
+static size_t CStringReqMemchr_GetRepresentative(
+  const CStringReqMemchr_Context *ctx,
+  size_t                          index
+)
+{
+  size_t rep;
+  size_t count;
+
+  rep = ctx->Map.rep;
+
+  switch ( index ) {
+    case 0:
+      count = CStringReqMemchr_GetProductCount_0( ctx );
+
+      if ( rep >= count ) {
+        rep = count - 1;
+      }
+
+      return rep / CStringReqMemchr_GetRepresentativeCountOf( ctx, 2 );
+
+    case 2:
+      count = CStringReqMemchr_GetProductCount_0( ctx );
+
+      if ( rep >= count ) {
+        rep = count - 1;
+      }
+
+      return rep % CStringReqMemchr_GetRepresentativeCountOf( ctx, 2 );
+
+    default:
+      break;
+  }
+
+  count = CStringReqMemchr_GetRepresentativeCountOf( ctx, index );
+
+  if ( rep < count ) {
+    return rep;
+  }
+
+  return count - 1;
+}
+
+static size_t CStringReqMemchr_GetRepresentativeCount(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  size_t count;
+  size_t i;
+
+  count = 1;
+
+  for ( i = 0; i < 6; ++i ) {
+    size_t count_of_condition;
+
+    count_of_condition = CStringReqMemchr_GetRepresentativeCountOf( ctx, i );
+
+    if ( count_of_condition > count ) {
+      count = count_of_condition;
+    }
+  }
+
+  if ( CStringReqMemchr_GetProductCount_0( ctx ) > count ) {
+    count = CStringReqMemchr_GetProductCount_0( ctx );
+  }
+
+  return count;
+}
+
+static CStringReqMemchr_Pre_N_More_Rep
+CStringReqMemchr_Pre_N_More_GetRepresentative(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  return (
+    CStringReqMemchr_Pre_N_More_Rep
+  ) CStringReqMemchr_GetRepresentative( ctx, 0 );
+}
+
+static CStringReqMemchr_Pre_Alignment_Unaligned_Rep
+CStringReqMemchr_Pre_Alignment_Unaligned_GetRepresentative(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  return (
+    CStringReqMemchr_Pre_Alignment_Unaligned_Rep
+  ) CStringReqMemchr_GetRepresentative( ctx, 2 );
+}
+
+static CStringReqMemchr_Pre_C_Negative_Rep
+CStringReqMemchr_Pre_C_Negative_GetRepresentative(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  return (
+    CStringReqMemchr_Pre_C_Negative_Rep
+  ) CStringReqMemchr_GetRepresentative( ctx, 3 );
+}
+
+static CStringReqMemchr_Pre_C_Greater_Rep
+CStringReqMemchr_Pre_C_Greater_GetRepresentative(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  return (
+    CStringReqMemchr_Pre_C_Greater_Rep
+  ) CStringReqMemchr_GetRepresentative( ctx, 3 );
+}
+
+static CStringReqMemchr_Pre_Content_Any_Rep
+CStringReqMemchr_Pre_Content_Any_GetRepresentative(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  return (
+    CStringReqMemchr_Pre_Content_Any_Rep
+  ) CStringReqMemchr_GetRepresentative( ctx, 4 );
+}
+
+static CStringReqMemchr_Pre_Match_One_Rep
+CStringReqMemchr_Pre_Match_One_GetRepresentative(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  return (
+    CStringReqMemchr_Pre_Match_One_Rep
+  ) CStringReqMemchr_GetRepresentative( ctx, 5 );
+}
+
+static CStringReqMemchr_Pre_Match_Several_Rep
+CStringReqMemchr_Pre_Match_Several_GetRepresentative(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  return (
+    CStringReqMemchr_Pre_Match_Several_Rep
+  ) CStringReqMemchr_GetRepresentative( ctx, 5 );
+}
+
+static const uint8_t CStringReqMemchr_PreRepBase[] = { 0, 11, 14, 20, 26, 29 };
+
+static const uint8_t CStringReqMemchr_PreRepStates[] = { 3, 2, 2, 3, 1, 3 };
+
+static void CStringReqMemchr_ResetRepresentatives(
+  CStringReqMemchr_Context *ctx
+)
+{
+  size_t i;
+
+  for ( i = 0; i < 35; ++i ) {
+    ctx->Map.rep_ran[ i ] = false;
+  }
+}
+
+static void CStringReqMemchr_MarkRepresentatives(
+  CStringReqMemchr_Context *ctx
+)
+{
+  size_t i;
+
+  if ( ctx->Map.skip_rep ) {
+    return;
+  }
+
+  for ( i = 0; i < 6; ++i ) {
+    size_t rep;
+
+    rep = CStringReqMemchr_PreRepBase[ i ] +
+          CStringReqMemchr_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+          CStringReqMemchr_GetRepresentative( ctx, i );
+    ctx->Map.rep_ran[ rep ] = true;
+  }
+}
+
+static void CStringReqMemchr_CheckRepresentatives(
+  const CStringReqMemchr_Context *ctx
+)
+{
+  size_t i;
+
+  for ( i = 0; i < 6; ++i ) {
+    const uint8_t *offsets;
+    const bool    *ran;
+    size_t         state;
+
+    offsets = CStringReqMemchr_PreRepOffset[ i ];
+    ran = &ctx->Map.rep_ran[ CStringReqMemchr_PreRepBase[ i ] ];
+
+    for ( state = 0; state < CStringReqMemchr_PreRepStates[ i ]; ++state ) {
+      size_t k;
+      bool   any;
+
+      any = false;
+
+      for ( k = offsets[ state ]; k < offsets[ state + 1 ]; ++k ) {
+        any = any || ran[ k ];
+      }
+
+      if ( any ) {
+        for ( k = offsets[ state ]; k < offsets[ state + 1 ]; ++k ) {
+          T_quiet_true(
+            ran[ k ],
+            "representative %s did not run",
+            CStringReqMemchr_PreDesc[ i ][ k ]
+          );
+        }
+      }
+    }
+  }
+}
 
 #define TARGET 0xa5
 
@@ -263,51 +603,52 @@ static void CStringReqMemchr_Pre_N_Prepare(
       break;
     }
 
-    case CStringReqMemchr_Pre_N_Short: {
+    case CStringReqMemchr_Pre_N_More: {
       /*
-       * While the size specified by `n` is greater than one, while the size
-       * specified by `n` is less than the size of type long minus one.
+       * While the size specified by `n` is greater than one.
        */
-      ctx->n = 2;
-      ctx->len = ctx->n;
-      break;
-    }
+      switch ( CStringReqMemchr_Pre_N_More_GetRepresentative( ctx ) ) {
+        case CStringReqMemchr_Pre_N_More_Two: {
+          ctx->n = 2;
+          break;
+        }
 
-    case CStringReqMemchr_Pre_N_BelowWord: {
-      /*
-       * While the size specified by `n` is equal to the size of type long
-       * minus one.
-       */
-      ctx->n = sizeof( long ) - 1;
-      ctx->len = ctx->n;
-      break;
-    }
+        case CStringReqMemchr_Pre_N_More_WordMinusTwo: {
+          ctx->n = sizeof( long ) - 2;
+          break;
+        }
 
-    case CStringReqMemchr_Pre_N_Word: {
-      /*
-       * While the size specified by `n` is equal to the size of type long.
-       */
-      ctx->n = sizeof( long );
-      ctx->len = ctx->n;
-      break;
-    }
+        case CStringReqMemchr_Pre_N_More_WordMinusOne: {
+          ctx->n = sizeof( long ) - 1;
+          break;
+        }
 
-    case CStringReqMemchr_Pre_N_AboveWord: {
-      /*
-       * While the size specified by `n` is equal to the size of type long plus
-       * one.
-       */
-      ctx->n = sizeof( long ) + 1;
-      ctx->len = ctx->n;
-      break;
-    }
+        case CStringReqMemchr_Pre_N_More_Word: {
+          ctx->n = sizeof( long );
+          break;
+        }
 
-    case CStringReqMemchr_Pre_N_Long: {
-      /*
-       * While the size specified by `n` is greater than the size of type long
-       * plus one.
-       */
-      ctx->n = 5 * sizeof( long ) + 1;
+        case CStringReqMemchr_Pre_N_More_WordPlusOne: {
+          ctx->n = sizeof( long ) + 1;
+          break;
+        }
+
+        case CStringReqMemchr_Pre_N_More_WordPlusTwo: {
+          ctx->n = sizeof( long ) + 2;
+          break;
+        }
+
+        case CStringReqMemchr_Pre_N_More_FiveWords: {
+          ctx->n = 5 * sizeof( long ) + 1;
+          break;
+        }
+
+        case CStringReqMemchr_Pre_N_More_Max: {
+          ctx->n = 14 * sizeof( long );
+          break;
+        }
+      }
+
       ctx->len = ctx->n;
       break;
     }
@@ -363,33 +704,34 @@ static void CStringReqMemchr_Pre_Alignment_Prepare(
       break;
     }
 
-    case CStringReqMemchr_Pre_Alignment_AboveAligned: {
+    case CStringReqMemchr_Pre_Alignment_Unaligned: {
       /*
-       * While the memory area referenced by the `s` parameter starts one byte
-       * above an address which is aligned to the size of type long.
+       * While the memory area referenced by the `s` parameter starts at an
+       * address which is not aligned to the size of type long.
        */
-      ctx->s = &ctx->buf[ sizeof( long ) + 1 ];
-      break;
-    }
+      switch (
+        CStringReqMemchr_Pre_Alignment_Unaligned_GetRepresentative( ctx )
+      ) {
+        case CStringReqMemchr_Pre_Alignment_Unaligned_One: {
+          ctx->s = &ctx->buf[ sizeof( long ) + 1 ];
+          break;
+        }
 
-    case CStringReqMemchr_Pre_Alignment_Between: {
-      /*
-       * While the memory area referenced by the `s` parameter starts more than
-       * one byte above an address which is aligned to the size of type long,
-       * while the memory area referenced by the `s` parameter starts more than
-       * one byte below the next address which is aligned to the size of type
-       * long.
-       */
-      ctx->s = &ctx->buf[ sizeof( long ) + 2 ];
-      break;
-    }
+        case CStringReqMemchr_Pre_Alignment_Unaligned_Two: {
+          ctx->s = &ctx->buf[ sizeof( long ) + 2 ];
+          break;
+        }
 
-    case CStringReqMemchr_Pre_Alignment_BelowAligned: {
-      /*
-       * While the memory area referenced by the `s` parameter starts one byte
-       * below an address which is aligned to the size of type long.
-       */
-      ctx->s = &ctx->buf[ sizeof( long ) + sizeof( long ) - 1 ];
+        case CStringReqMemchr_Pre_Alignment_Unaligned_WordMinusTwo: {
+          ctx->s = &ctx->buf[ sizeof( long ) + sizeof( long ) - 2 ];
+          break;
+        }
+
+        case CStringReqMemchr_Pre_Alignment_Unaligned_WordMinusOne: {
+          ctx->s = &ctx->buf[ sizeof( long ) + sizeof( long ) - 1 ];
+          break;
+        }
+      }
       break;
     }
 
@@ -417,7 +759,17 @@ static void CStringReqMemchr_Pre_C_Prepare(
       /*
        * While the value of the `c` parameter is less than zero.
        */
-      ctx->c = TARGET - ( UCHAR_MAX + 1 );
+      switch ( CStringReqMemchr_Pre_C_Negative_GetRepresentative( ctx ) ) {
+        case CStringReqMemchr_Pre_C_Negative_Near: {
+          ctx->c = TARGET - ( UCHAR_MAX + 1 );
+          break;
+        }
+
+        case CStringReqMemchr_Pre_C_Negative_Min: {
+          ctx->c = INT_MIN + TARGET;
+          break;
+        }
+      }
       break;
     }
 
@@ -426,11 +778,50 @@ static void CStringReqMemchr_Pre_C_Prepare(
        * While the value of the `c` parameter is greater than the maximum value
        * of the type `unsigned char`.
        */
-      ctx->c = TARGET + ( UCHAR_MAX + 1 );
+      switch ( CStringReqMemchr_Pre_C_Greater_GetRepresentative( ctx ) ) {
+        case CStringReqMemchr_Pre_C_Greater_Near: {
+          ctx->c = TARGET + ( UCHAR_MAX + 1 );
+          break;
+        }
+
+        case CStringReqMemchr_Pre_C_Greater_Max: {
+          ctx->c = INT_MAX - UCHAR_MAX + TARGET;
+          break;
+        }
+      }
       break;
     }
 
     case CStringReqMemchr_Pre_C_NA:
+      break;
+  }
+}
+
+static void CStringReqMemchr_Pre_Content_Prepare(
+  CStringReqMemchr_Context    *ctx,
+  CStringReqMemchr_Pre_Content state
+)
+{
+  switch ( state ) {
+    case CStringReqMemchr_Pre_Content_Any: {
+      /*
+       * While the memory area referenced by the `s` parameter holds any bytes.
+       */
+      switch ( CStringReqMemchr_Pre_Content_Any_GetRepresentative( ctx ) ) {
+        case CStringReqMemchr_Pre_Content_Any_AllOnes: {
+          memset( ctx->buf, 0xff, sizeof( ctx->buf ) );
+          break;
+        }
+
+        case CStringReqMemchr_Pre_Content_Any_Zero: {
+          memset( ctx->buf, 0x00, sizeof( ctx->buf ) );
+          break;
+        }
+      }
+      break;
+    }
+
+    case CStringReqMemchr_Pre_Content_NA:
       break;
   }
 }
@@ -459,8 +850,19 @@ static void CStringReqMemchr_Pre_Match_Prepare(
        * it is equal to the value of the `c` parameter converted to `unsigned
        * char`.
        */
-      ctx->s[ ctx->len - 1 ] = TARGET;
-      ctx->expected = &ctx->s[ ctx->len - 1 ];
+      switch ( CStringReqMemchr_Pre_Match_One_GetRepresentative( ctx ) ) {
+        case CStringReqMemchr_Pre_Match_One_First: {
+          ctx->s[ 0 ] = TARGET;
+          ctx->expected = &ctx->s[ 0 ];
+          break;
+        }
+
+        case CStringReqMemchr_Pre_Match_One_Last: {
+          ctx->s[ ctx->len - 1 ] = TARGET;
+          ctx->expected = &ctx->s[ ctx->len - 1 ];
+          break;
+        }
+      }
       break;
     }
 
@@ -471,12 +873,23 @@ static void CStringReqMemchr_Pre_Match_Prepare(
        * contains it is equal to the value of the `c` parameter converted to
        * `unsigned char`.
        */
-      if ( ctx->len > 2 ) {
-        ctx->s[ 1 ] = TARGET;
-        ctx->expected = &ctx->s[ 1 ];
-      } else {
-        ctx->s[ 0 ] = TARGET;
-        ctx->expected = &ctx->s[ 0 ];
+      switch ( CStringReqMemchr_Pre_Match_Several_GetRepresentative( ctx ) ) {
+        case CStringReqMemchr_Pre_Match_Several_Start: {
+          ctx->s[ 0 ] = TARGET;
+          ctx->expected = &ctx->s[ 0 ];
+          break;
+        }
+
+        case CStringReqMemchr_Pre_Match_Several_Inner: {
+          if ( ctx->len > 2 ) {
+            ctx->s[ 1 ] = TARGET;
+            ctx->expected = &ctx->s[ 1 ];
+          } else {
+            ctx->s[ 0 ] = TARGET;
+            ctx->expected = &ctx->s[ 0 ];
+          }
+          break;
+        }
       }
 
       ctx->s[ ctx->len - 1 ] = TARGET;
@@ -559,7 +972,6 @@ static void CStringReqMemchr_Post_Errno_Check(
 
 static void CStringReqMemchr_Prepare( CStringReqMemchr_Context *ctx )
 {
-  memset( ctx->buf, FILL, sizeof( ctx->buf ) );
   ctx->s = NULL;
   ctx->c = 0;
   ctx->n = 0;
@@ -580,44 +992,27 @@ static void CStringReqMemchr_Action( CStringReqMemchr_Context *ctx )
 
 static const CStringReqMemchr_Entry
 CStringReqMemchr_Entries[] = {
-  { 0, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_First,
+  { 0, 0, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_First,
     CStringReqMemchr_Post_Area_Nop, CStringReqMemchr_Post_Errno_Nop },
-  { 1, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
+  { 1, 0, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
     CStringReqMemchr_Post_Area_NA, CStringReqMemchr_Post_Errno_NA },
-  { 0, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_Null,
+  { 0, 0, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_Null,
     CStringReqMemchr_Post_Area_Nop, CStringReqMemchr_Post_Errno_Nop },
-  { 1, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
+  { 1, 0, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
     CStringReqMemchr_Post_Area_NA, CStringReqMemchr_Post_Errno_NA },
-  { 1, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
+  { 1, 0, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
     CStringReqMemchr_Post_Area_NA, CStringReqMemchr_Post_Errno_NA },
-  { 1, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
-    CStringReqMemchr_Post_Area_NA, CStringReqMemchr_Post_Errno_NA },
-  { 1, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
+  { 1, 0, 0, 0, 0, 0, 0, CStringReqMemchr_Post_Result_NA,
     CStringReqMemchr_Post_Area_NA, CStringReqMemchr_Post_Errno_NA }
 };
 
 static const uint8_t
 CStringReqMemchr_Map[] = {
-  2, 5, 5, 2, 5, 5, 2, 5, 5, 2, 5, 5, 2, 5, 5, 2, 5, 5, 2, 5, 5, 2, 5, 5, 2, 5,
-  5, 2, 5, 5, 2, 5, 5, 2, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
-  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 0, 6, 2, 0, 6,
-  2, 0, 6, 2, 0, 6, 2, 0, 6, 2, 0, 6, 2, 0, 6, 2, 0, 6, 2, 0, 6, 2, 0, 6, 2, 0,
-  6, 2, 0, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-  3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0,
-  2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 1, 1,
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-  1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0,
-  2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1,
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-  1, 1, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0,
-  2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 0, 2,
-  0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0,
-  2, 0, 0, 2, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2,
-  0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0,
-  3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0,
-  0, 3, 0, 0, 3, 0, 0, 3, 0, 0
+  2, 4, 4, 2, 4, 4, 2, 4, 4, 2, 4, 4, 2, 4, 4, 2, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
+  3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 5, 2, 0, 5, 2, 0, 5, 2, 0, 5, 2, 0, 5, 2,
+  0, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 0, 2, 0, 0,
+  2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+  0, 1, 0, 0
 };
 
 /* clang-format on */
@@ -629,7 +1024,15 @@ static size_t CStringReqMemchr_Scope( void *arg, char *buf, size_t n )
   ctx = arg;
 
   if ( ctx->Map.in_action_loop ) {
-    return T_get_scope( CStringReqMemchr_PreDesc, buf, n, ctx->Map.pcs );
+    size_t pcd[ 6 ];
+    size_t i;
+
+    for ( i = 0; i < 6; ++i ) {
+      pcd[ i ] = CStringReqMemchr_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+                 CStringReqMemchr_GetRepresentative( ctx, i );
+    }
+
+    return T_get_scope( CStringReqMemchr_PreDesc, buf, n, pcd );
   }
 
   return 0;
@@ -660,7 +1063,13 @@ static void CStringReqMemchr_TestVariant( CStringReqMemchr_Context *ctx )
   CStringReqMemchr_Pre_Bound_Prepare( ctx, ctx->Map.pcs[ 1 ] );
   CStringReqMemchr_Pre_Alignment_Prepare( ctx, ctx->Map.pcs[ 2 ] );
   CStringReqMemchr_Pre_C_Prepare( ctx, ctx->Map.pcs[ 3 ] );
-  CStringReqMemchr_Pre_Match_Prepare( ctx, ctx->Map.pcs[ 4 ] );
+  CStringReqMemchr_Pre_Content_Prepare( ctx, ctx->Map.pcs[ 4 ] );
+  CStringReqMemchr_Pre_Match_Prepare( ctx, ctx->Map.pcs[ 5 ] );
+
+  if ( ctx->Map.skip_rep ) {
+    return;
+  }
+
   CStringReqMemchr_Action( ctx );
   CStringReqMemchr_Post_Result_Check( ctx, ctx->Map.entry.Post_Result );
   CStringReqMemchr_Post_Area_Check( ctx, ctx->Map.entry.Post_Area );
@@ -677,6 +1086,7 @@ T_TEST_CASE_FIXTURE( CStringReqMemchr, &CStringReqMemchr_Fixture )
   ctx = T_fixture_context();
   ctx->Map.in_action_loop = true;
   ctx->Map.index = 0;
+  CStringReqMemchr_ResetRepresentatives( ctx );
 
   for (
     ctx->Map.pcs[ 0 ] = CStringReqMemchr_Pre_N_Zero;
@@ -699,23 +1109,40 @@ T_TEST_CASE_FIXTURE( CStringReqMemchr, &CStringReqMemchr_Fixture )
           ++ctx->Map.pcs[ 3 ]
         ) {
           for (
-            ctx->Map.pcs[ 4 ] = CStringReqMemchr_Pre_Match_None;
-            ctx->Map.pcs[ 4 ] < CStringReqMemchr_Pre_Match_NA;
+            ctx->Map.pcs[ 4 ] = CStringReqMemchr_Pre_Content_Any;
+            ctx->Map.pcs[ 4 ] < CStringReqMemchr_Pre_Content_NA;
             ++ctx->Map.pcs[ 4 ]
           ) {
-            ctx->Map.entry = CStringReqMemchr_PopEntry( ctx );
+            for (
+              ctx->Map.pcs[ 5 ] = CStringReqMemchr_Pre_Match_None;
+              ctx->Map.pcs[ 5 ] < CStringReqMemchr_Pre_Match_NA;
+              ++ctx->Map.pcs[ 5 ]
+            ) {
+              ctx->Map.entry = CStringReqMemchr_PopEntry( ctx );
 
-            if ( ctx->Map.entry.Skip ) {
-              continue;
+              if ( ctx->Map.entry.Skip ) {
+                continue;
+              }
+
+              for (
+                ctx->Map.rep = 0;
+                ctx->Map.rep < CStringReqMemchr_GetRepresentativeCount( ctx );
+                ++ctx->Map.rep
+              ) {
+                ctx->Map.skip_rep = false;
+                CStringReqMemchr_Prepare( ctx );
+                CStringReqMemchr_TestVariant( ctx );
+
+                CStringReqMemchr_MarkRepresentatives( ctx );
+              }
             }
-
-            CStringReqMemchr_Prepare( ctx );
-            CStringReqMemchr_TestVariant( ctx );
           }
         }
       }
     }
   }
+
+  CStringReqMemchr_CheckRepresentatives( ctx );
 }
 
 /** @} */
