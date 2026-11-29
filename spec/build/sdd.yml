@@ -1,0 +1,310 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: script
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+do-build: |
+  import functools
+  from waflib import Task, TaskGen, Utils
+
+  # The code runs through exec(), so a function sees only its arguments and
+  # the globals of the wscript.
+
+  # The software design document of the variant contains the files which the
+  # build compiles and the headers which these files include.  The task
+  # generator of the group "sdd" runs after the compile tasks, so it sees the
+  # dependencies which waf found for each compile task.  It writes the
+  # Doxyfile in every build.  Doxygen runs only with BUILD_DOCUMENTATION.
+
+  class SddDoxygen(Task.Task):
+      color = "BLUE"
+      vars = ["DOXYGEN", "SDD_DOXYFILE"]
+
+      def keyword(self):
+          return "Generating"
+
+      def __str__(self):
+          return self.outputs[0].parent.path_from(self.generator.bld.bldnode)
+
+      def run(self):
+          import shutil
+          import subprocess
+          from waflib import Logs
+          output = self.outputs[0].parent.abspath()
+          shutil.rmtree(output, ignore_errors=True)
+          os.makedirs(output)
+          log = self.doxyfile.parent.make_node("doxygen.log")
+          with open(log.abspath(), "w") as stdout:
+              status = subprocess.run(
+                  self.env.DOXYGEN + [self.doxyfile.abspath()],
+                  cwd=self.base,
+                  stdout=stdout,
+                  stderr=subprocess.STDOUT).returncode
+          if status != 0:
+              Logs.error(f"Doxygen failed, see '{log.abspath()}'")
+              return status
+          # The document shall not depend on the location of the build.
+          paths = [path.encode("utf-8") for path in self.host_paths]
+          hits = []
+          for directory, _, names in os.walk(output):
+              for name in names:
+                  file_path = os.path.join(directory, name)
+                  with open(file_path, "rb") as src:
+                      data = src.read()
+                  if any(path in data for path in paths):
+                      hits.append(os.path.relpath(file_path, output))
+          if hits:
+              Logs.error(f"{len(hits)} files of '{output}' contain an "
+                         "absolute path of the build host, for example: " +
+                         ", ".join(sorted(hits)[:5]))
+              return 1
+          return 0
+
+  # A change of this script triggers a new run of Doxygen.
+  SddDoxygen.hcode = Utils.h_cmd(self.data["do-build"])
+
+  def get_compiler_values(bld):
+      import subprocess
+      # The preprocessor of Doxygen shall see what the compiler sees.  It
+      # follows no #include_next, so the macros of the standard headers come
+      # from the compiler.
+      compiler = bld.env.CC + bld.env.ABI_FLAGS + ["-x", "c", "-E", "-"]
+      probe = "".join(f"#include <{header}>\n"
+                      for header in ("limits.h", "stdarg.h", "stdbool.h",
+                                     "stddef.h", "stdint.h", "inttypes.h",
+                                     "sys/types.h", "unistd.h"))
+      predefined = []
+      for line in subprocess.run(compiler + ["-dM"],
+                                 input=probe,
+                                 capture_output=True,
+                                 text=True,
+                                 check=True).stdout.splitlines():
+          parts = line.split(" ", 2)
+          if len(parts) == 3 and parts[1] not in ("__STDC_VERSION__",
+                                                  "__GNUC__"):
+              value = parts[2].replace("\\", "\\\\").replace("\"", "\\\"")
+              predefined.append(f"\"{parts[1]}={value}\"")
+      system_includes = []
+      search = False
+      for line in subprocess.run(compiler + ["-v"],
+                                 input="",
+                                 capture_output=True,
+                                 text=True,
+                                 check=True).stderr.splitlines():
+          if line.startswith("#include <...> search starts here:"):
+              search = True
+          elif line.startswith("End of search list."):
+              search = False
+          elif search:
+              system_includes.append(os.path.normpath(line.strip()))
+      return predefined, system_includes
+
+  def keep(path):
+      # The longest prefix of a source path in this map decides if the
+      # document contains the file.
+      rules = {"testsuites/": False, "testsuites/support/": True}
+      end = len(path)
+      while end >= 0:
+          decision = rules.get(path[:end + 1])
+          if decision is not None:
+              return decision
+          end = path.rfind("/", 0, end)
+      return True
+
+  def get_extra_files(bld):
+      # The extra files of an item belong to the build, but no task compiles
+      # them.  Some of them hold only Doxygen groups.
+      nodes = set()
+      seen = set()
+      # A wscript names the BSP and the top group either by their UIDs or by
+      # the architecture, the BSP base and the top group.
+      if bld.env.TOPGROUP_UID:
+          stack = [items[bld.env.BSP_UID], items[bld.env.TOPGROUP_UID]]
+      else:
+          stack = [
+              bsps[bld.env.ARCH][bld.env.BSP_BASE], items[bld.env.TOPGROUP]
+          ]
+      while stack:
+          item = stack.pop()
+          if item.uid in seen or not _is_enabled(bld.env.ENABLE,
+                                                 item.get_enabled_by()):
+              continue
+          seen.add(item.uid)
+          for path in item.data.get("extra-files", []):
+              node = bld.srcnode.find_node(path)
+              if node is not None:
+                  nodes.add(node)
+          stack.extend(item.links())
+      return nodes
+
+  def post_sdd(tg, bld, task_class, group, get_compiler_values, keep,
+               extra_files):
+      if getattr(tg, "posted", False):
+          return
+      tg.posted = True
+      tg.tasks = []
+
+      # Doxygen reads a file of the input list only if its name has one of
+      # these suffixes.
+      suffixes = (".c", ".cc", ".cxx", ".cpp", ".c++", ".inl", ".h", ".hh",
+                  ".hxx", ".hpp", ".h++", ".inc", ".dox")
+
+      top = bld.srcnode
+
+      # The build directory may lie outside of the source tree.
+      def in_build(node):
+          return node.is_child_of(top) or node.is_child_of(bld.bldnode)
+
+      files = set(extra_files)
+      include_paths = set()
+      end = next(i for i, other in enumerate(bld.groups) if other is group)
+      for tg_group in bld.groups[:end]:
+          for other in tg_group:
+              compiled = False
+              for tsk in getattr(other, "tasks", []):
+                  if tsk.__class__.__name__ in ("asm", "c", "cxx"):
+                      compiled = True
+                      files.update(tsk.inputs)
+                      files.update(bld.node_deps.get(tsk.uid(), []))
+              if compiled:
+                  include_paths.update(
+                      node for node in getattr(other, "includes_nodes", [])
+                      if in_build(node) and node.isdir())
+      inputs = []
+      for node in files:
+          if not node.name.endswith(suffixes) or not in_build(node):
+              continue
+          # A generated file follows the rule of its path in the source tree.
+          if node.is_child_of(bld.bldnode):
+              path = node.path_from(bld.bldnode)
+          else:
+              path = node.path_from(top)
+          if keep(path):
+              inputs.append(node)
+      inputs.sort(key=lambda node: node.abspath())
+
+      # Each path of the Doxyfile is relative to the base directory.  Doxygen
+      # runs in the base directory, also for a Doxyfile which includes this
+      # one.
+      base = os.path.normpath(
+          os.path.join(top.abspath(), bld.env.DOXYGEN_BASE_DIRECTORY))
+
+      def rel(path):
+          return os.path.relpath(path, base)
+
+      output = bld.bldnode.make_node("sdd")
+      predefined, system_includes = get_compiler_values(bld)
+      # The version follows configure_version() of the wscript.
+      project_number = ".".join(
+          [version["__RTEMS_MAJOR__"], version["__RTEMS_MINOR__"]])
+      if int(version["__RTEMS_REVISION__"]) != 0:
+          project_number += "." + version["__RTEMS_REVISION__"]
+      label = bld.env.RTEMS_RELEASE_VERSION_LABEL
+      if label and label != "not-released":
+          project_number = f"Release {project_number}.{label}"
+      include_path = sorted(rel(node.abspath()) for node in include_paths)
+      # The source tree and the build directory are the roots of the file
+      # names which the link hub of the package build expects in the tag file.
+      roots = [rel(top.abspath()), rel(bld.bldnode.abspath())]
+      tagfile = output.make_node("tagfile")
+      settings = [
+          ("PROJECT_NAME",
+           f"\"RTEMS Software Design Document [{bld.variant}]\""),
+          ("PROJECT_NUMBER", f"\"{project_number}\""),
+          ("OUTPUT_DIRECTORY", f"\"{rel(output.abspath())}\""),
+          ("STRIP_FROM_PATH", roots),
+          # Doxygen shows the full path of a header outside of each include
+          # directory, so the roots follow the include directories.
+          ("STRIP_FROM_INC_PATH", include_path + roots),
+          ("TOC_INCLUDE_HEADINGS", "0"),
+          ("EXTRACT_ALL", "YES"),
+          ("EXTRACT_STATIC", "YES"),
+          ("CASE_SENSE_NAMES", "YES"),
+          ("SORT_GROUP_NAMES", "YES"),
+          ("INPUT", [rel(node.abspath()) for node in inputs]),
+          # A Doxyfile which includes this one may add a directory to INPUT.
+          ("FILE_PATTERNS", [f"*{suffix}" for suffix in suffixes]),
+          ("RECURSIVE", "YES"),
+          ("SOURCE_BROWSER", "YES"),
+          ("HTML_OUTPUT", "."),
+          ("GENERATE_TREEVIEW", "NO"),
+          ("GENERATE_LATEX", "NO"),
+          ("MACRO_EXPANSION", "YES"),
+          ("INCLUDE_PATH", include_path + [rel(path)
+                                           for path in system_includes]),
+          # The preprocessor of Doxygen sees these definitions in addition to
+          # the definitions of the compiler.
+          ("PREDEFINED", [
+              "__GNUC__", "__aligned(x)=", "__asm__(x)=",
+              "__attribute__(x)=", "__rtems__",
+              "\"T_TEST_CASE(x)=void T_case_body_##x(void)\"",
+              "__STDC_VERSION__=201112L",
+              "\"RB_ENTRY(x)=struct { struct x *rbe_left; "
+              "struct x *rbe_right; struct x *rbe_parent; int rbe_color; }\""
+          ] + predefined),
+          ("GENERATE_TAGFILE", f"\"{rel(tagfile.abspath())}\""),
+          ("HAVE_DOT", "NO"),
+      ]
+      lines = [
+          "# Run Doxygen in the directory DOXYGEN_BASE_DIRECTORY of the "
+          "build.\n"
+      ]
+      for key, value in settings:
+          if isinstance(value, list):
+              value = " \\\n    ".join(value)
+          lines.append(f"{key} = {value}\n")
+      text = "".join(lines)
+      doxyfile = bld.bldnode.make_node("doxygen/Doxyfile")
+      doxyfile.parent.mkdir()
+      try:
+          previous = doxyfile.read()
+      except EnvironmentError:
+          previous = None
+      if previous != text:
+          doxyfile.write(text)
+      if "BUILD_DOCUMENTATION" not in bld.env.ENABLE:
+          import shutil
+          # No task owns a document of an earlier build.
+          shutil.rmtree(output.abspath(), ignore_errors=True)
+          return
+      tsk = tg.create_task(task_class.__name__, inputs, [tagfile])
+      tsk.env = bld.env.derive()
+      tsk.env.SDD_DOXYFILE = text
+      tsk.doxyfile = doxyfile
+      tsk.base = base
+      tsk.host_paths = sorted(
+          set([base, top.abspath(), bld.bldnode.abspath()]))
+
+  def post_install(tg, bld):
+      if getattr(tg, "posted", False):
+          return
+      tg.posted = True
+      tg.tasks = []
+      output = bld.bldnode.find_node("sdd")
+      bld.install_files("${DOCDIR}/sdd",
+                        output.ant_glob("**/*"),
+                        cwd=output,
+                        relative_trick=True,
+                        postpone=False)
+
+  # A build which contains RTEMS as a part of a larger source tree has a
+  # software design document of its own.
+  if bld.srcnode.find_dir("cpukit") is not None:
+      # Both groups follow every group which exists at this point.
+      bld.add_group("sdd", move=False)
+      group = bld.get_group("sdd")
+      sdd = TaskGen.task_gen(bld=bld, name="sdd")
+      sdd.post = functools.partial(post_sdd, sdd, bld, SddDoxygen, group,
+                                   get_compiler_values, keep,
+                                   get_extra_files(bld))
+      bld.add_to_group(sdd, group="sdd")
+      if bld.is_install and "BUILD_DOCUMENTATION" in bld.env.ENABLE:
+          bld.add_group("sdd-install", move=False)
+          install = TaskGen.task_gen(bld=bld, name="sdd-install")
+          install.post = functools.partial(post_install, install, bld)
+          bld.add_to_group(install, group="sdd-install")
+do-configure: null
+enabled-by: true
+links: []
+prepare-build: null
+prepare-configure: null
+type: build

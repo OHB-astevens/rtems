@@ -32,6 +32,12 @@ links:
 - role: build-dependency
   uid: optinstall
 - role: build-dependency
+  uid: optbuilddoc
+- role: build-dependency
+  uid: optdocdir
+- role: build-dependency
+  uid: optdoxygenbase
+- role: build-dependency
   uid: optada
 - role: build-dependency
   uid: optboothartid

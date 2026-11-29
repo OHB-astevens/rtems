@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-boolean: null
+- env-enable: null
+- script: |
+    if value:
+        conf.find_program("doxygen", var="DOXYGEN")
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: false
+description: |
+  Generate the software design document with Doxygen.  The configuration fails
+  if it does not find the program doxygen.  The build writes the Doxyfile of
+  the document also without this option.
+enabled-by: true
+links: []
+name: BUILD_DOCUMENTATION
+type: build
