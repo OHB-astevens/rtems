@@ -40,52 +40,6 @@ attributes:
     name: source
     role: input
     uid: /pkg/source/rtems
-  - exclude-patterns: []
-    hash: null
-    include-path:
-    - enabled-by: true
-      path:
-      - cpukit/include
-      - cpukit/score/cpu/${.:/component/arch}/include
-      - bsps/include
-      - bsps/${.:/component/arch}/include
-      - bsps/${.:/component/arch}/${.:/bsp-family}/include
-      - testsuites/support/include
-    input:
-    - enabled-by: true
-      path:
-      - bsps
-      - cpukit
-      - testsuites
-    name: doxygen
-    role: input-to
-    strip-from-path:
-    - enabled-by: true
-      path: .
-    uid: build-ddf-sdd-doxyfile
-  - exclude-patterns: []
-    hash: null
-    include-path:
-    - enabled-by: true
-      path:
-      - cpukit/include
-      - cpukit/score/cpu/${.:/component/arch}/include
-      - bsps/include
-      - bsps/${.:/component/arch}/include
-      - bsps/${.:/component/arch}/${.:/bsp-family}/include
-      - testsuites/support/include
-    input:
-    - enabled-by: true
-      path:
-      - bsps
-      - cpukit
-      - testsuites
-    name: doxygen
-    role: input-to
-    strip-from-path:
-    - enabled-by: true
-      path: .
-    uid: doc-ddf-sdd-doxyfile
   - hash: null
     name: source
     role: input-to
