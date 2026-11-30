@@ -39,6 +39,8 @@ install:
   - bsps/arm/imx/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi

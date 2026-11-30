@@ -22,6 +22,8 @@ install:
   - bsps/arm/imxrt/include/imxrt/imxrt1166-pinfunc.h
 links:
 - role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
   uid: obj-mimxrt1166-cm7
 source:
 - bsps/arm/imxrt/boards/saltshaker/clock_config.c

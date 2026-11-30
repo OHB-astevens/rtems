@@ -23,6 +23,8 @@ install:
   - bsps/aarch64/frdm-imx93/include/imx93/imx93_uartreg.h
 links:
 - role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: ../start

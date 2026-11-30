@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 
 /*
- * Copyright (c) 2018 embedded brains GmbH & Co. KG
+ * Copyright (C) 2018, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -101,8 +101,8 @@ static void test_initial_values( void )
     cpu = _Per_CPU_Get_by_index( cpu_index );
 
     off = PER_CPU_DATA_OFFSET( c );
-    rtems_test_assert( off % CPU_HEAP_ALIGNMENT == 0 );
     c = PER_CPU_DATA_GET_BY_OFFSET( cpu, unsigned char, off );
+    rtems_test_assert( (uintptr_t) c % CPU_HEAP_ALIGNMENT == 0 );
     rtems_test_assert( *c == 1 );
 
     c = PER_CPU_DATA_GET( cpu, unsigned char, c );
@@ -240,8 +240,8 @@ static void test_unique_values( unsigned int v )
     rtems_test_assert( *c == (unsigned char) v );
 
     off = PER_CPU_DATA_OFFSET( c );
-    rtems_test_assert( off % CPU_HEAP_ALIGNMENT == 0 );
     c = PER_CPU_DATA_GET_BY_OFFSET( cpu, unsigned char, off );
+    rtems_test_assert( (uintptr_t) c % CPU_HEAP_ALIGNMENT == 0 );
     rtems_test_assert( *c == (unsigned char) v );
 
     c = PER_CPU_DATA_GET( cpu, unsigned char, cz );

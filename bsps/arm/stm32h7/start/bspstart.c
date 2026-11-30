@@ -47,8 +47,4 @@ uint32_t stm32h7_systick_frequency(void)
 void bsp_start(void)
 {
   bsp_interrupt_initialize();
-  rtems_cache_coherent_add_area(
-    bsp_section_nocacheheap_begin,
-    (uintptr_t) bsp_section_nocacheheap_size
-  );
 }

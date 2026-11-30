@@ -1,16 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 
-/**
- * @file
- *
- * @ingroup RTEMSScoreWorkspace
- *
- * @brief This source file contains the implementation of
- *   _Workspace_Allocate().
- */
-
 /*
- * Copyright (C) 1989, 2008 On-Line Applications Research Corporation (OAR)
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -38,10 +29,40 @@
 #include "config.h"
 #endif
 
-#include <rtems/score/wkspace.h>
-#include <rtems/score/heapimpl.h>
+#include "../spfatal_support/spfatal.h"
 
-void *_Workspace_Allocate( size_t size )
+#include <rtems/score/memory.h>
+
+#define FATAL_ERROR_TEST_NAME "37"
+
+#define FATAL_ERROR_DESCRIPTION "cache-coherent area too small for a heap"
+
+#define FATAL_ERROR_EXPECTED_SOURCE INTERNAL_ERROR_CORE
+
+#define FATAL_ERROR_EXPECTED_ERROR INTERNAL_ERROR_NO_MEMORY_FOR_HEAP
+
+static void force_error( void )
 {
-  return _Heap_Allocate( &_Workspace_Area, size );
+  (void) rtems_cache_coherent_allocate( 1, 0, 0 );
+  rtems_test_assert( 0 );
 }
+
+static char small_area[ 1 ];
+
+static Memory_Area coherent_areas[] = {
+  MEMORY_INITIALIZER( &small_area[ 0 ], &small_area[ sizeof( small_area ) ] )
+};
+
+static const Memory_Information coherent_information =
+  MEMORY_INFORMATION_INITIALIZER( coherent_areas );
+
+/*
+ * The test replaces the cache-coherent areas of the BSP by an area which is
+ * too small for a heap.
+ */
+const Memory_Information *_Memory_coherent_Get( void )
+{
+  return &coherent_information;
+}
+
+#include "../spfatal_support/spfatalimpl.h"

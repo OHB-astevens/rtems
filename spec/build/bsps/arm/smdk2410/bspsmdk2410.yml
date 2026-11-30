@@ -25,6 +25,8 @@ install:
   - bsps/arm/smdk2410/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi

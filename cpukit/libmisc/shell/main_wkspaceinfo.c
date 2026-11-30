@@ -50,7 +50,7 @@ void rtems_shell_print_unified_work_area_message(void)
 {
   printf( "C Program Heap and RTEMS Workspace are separate.\n" );
 
-  if ( _Workspace_Fallback_heap != NULL ) {
+  if ( _Workspace_Has_fallback ) {
     printf(
       "RTEMS Workspace allocates from the C Program Heap if its "
       "storage area is exhausted.\n"

@@ -11,6 +11,8 @@ install: []
 ldflags: []
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi
@@ -20,6 +22,8 @@ links:
   uid: objsmp
 - role: build-dependency
   uid: start
+- role: build-dependency
+  uid: tstamd64
 - role: build-dependency
   uid: ../../obj
 - role: build-dependency

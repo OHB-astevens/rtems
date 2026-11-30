@@ -17,6 +17,8 @@ install:
   - bsps/aarch64/raspberrypi/include/bsp/raspberrypi-uart.h
 links:
 - role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
   uid: ../../optconsoleirq
 - role: build-dependency
   uid: ../../objdevserialarmpl011

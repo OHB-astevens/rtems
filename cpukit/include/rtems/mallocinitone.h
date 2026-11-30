@@ -39,7 +39,8 @@
 
 #include <rtems/malloc.h>
 #include <rtems/score/assert.h>
-#include <rtems/score/heapimpl.h>
+#include <rtems/score/rbheap.h>
+#include <rtems/score/wkspacedata.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -54,33 +55,38 @@ extern "C" {
  * This implementation should be used by BSPs which provide exactly one memory
  * area via _Memory_Get() to implement _Workspace_Malloc_initialize_separate().
  */
-static inline Heap_Control *_Malloc_Initialize_for_one_area(
-  Heap_Control *heap
-)
+static inline void _Malloc_Initialize_for_one_area( void )
 {
+  RBHeap_Control           *heap;
   const Memory_Information *mem;
   Memory_Area              *area;
-  uintptr_t                 space_available;
 
   mem = _Memory_Get();
   _Assert( _Memory_Get_count( mem ) == 1 );
 
-  RTEMS_Malloc_Heap = heap;
+  heap = &_Malloc_Heap;
   area = _Memory_Get_area( mem, 0 );
-  space_available = _Heap_Initialize(
-    heap,
-    _Memory_Get_free_begin( area ),
-    _Memory_Get_free_size( area ),
-    CPU_HEAP_ALIGNMENT
-  );
+  if (
+    _RBHeap_Initialize(
+      heap,
+      _Memory_Get_free_begin( area ),
+      _Memory_Get_free_size( area )
+    )
+  ) {
+    if (
+      _Malloc_Descriptor_size > 0 && !_RBHeap_Add_descriptors(
+                                       heap,
+                                       _Malloc_Descriptor_begin,
+                                       _Malloc_Descriptor_size
+                                     )
+    ) {
+      _Internal_error( INTERNAL_ERROR_NO_MEMORY_FOR_HEAP );
+    }
 
-  if ( space_available > 0 ) {
     _Memory_Consume( area, _Memory_Get_free_size( area ) );
   } else {
     _Internal_error( INTERNAL_ERROR_NO_MEMORY_FOR_HEAP );
   }
-
-  return heap;
 }
 
 #ifdef __cplusplus

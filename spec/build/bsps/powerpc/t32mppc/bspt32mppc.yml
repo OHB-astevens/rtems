@@ -22,6 +22,8 @@ install:
   - bsps/powerpc/t32mppc/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../../obj
 - role: build-dependency
   uid: ../../objirq

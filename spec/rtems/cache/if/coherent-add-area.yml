@@ -2,7 +2,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 brief: |
   Adds a cache coherent memory area to the cache coherent allocator.
 copyrights:
-- Copyright (C) 2014, 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2014, 2026 embedded brains GmbH & Co. KG
 definition:
   default:
     attributes: null
@@ -24,13 +24,20 @@ links:
 - role: constraint
   uid: /constraint/directive-not-pre-qualified
 - role: constraint
+  uid: /constraint/directive-ctx-sysinit
+- role: constraint
   uid: /constraint/directive-ctx-devinit
 - role: constraint
   uid: /constraint/directive-ctx-task
 - role: constraint
   uid: /constraint/object-allocator
 name: rtems_cache_coherent_add_area
-notes: null
+notes: |
+  If the cache coherent allocator was not started, then the directive starts it
+  with the area. The system initialization starts the cache coherent allocator
+  after bsp_start() with the cache coherent areas of the BSP. This happens only
+  if the application uses ${coherent-allocate:/name}, ${coherent-free:/name} or
+  ${.:/name}.
 params:
 - description: |
     is the begin address of the cache coherent memory area to add.

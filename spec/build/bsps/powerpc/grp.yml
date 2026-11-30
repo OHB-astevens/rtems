@@ -24,6 +24,7 @@ install:
   - bsps/powerpc/include/bsp/consoleIo.h
   - bsps/powerpc/include/bsp/flashPgm.h
   - bsps/powerpc/include/bsp/flashPgmPvt.h
+  - bsps/powerpc/include/bsp/cachecoherent.h
   - bsps/powerpc/include/bsp/irq_supp.h
   - bsps/powerpc/include/bsp/linker-symbols-arch.h
   - bsps/powerpc/include/bsp/motorola.h

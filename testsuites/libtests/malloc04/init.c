@@ -37,6 +37,7 @@
 #include <rtems/libcsupport.h>
 #include <rtems/malloc.h>
 #include <rtems/sysinit.h>
+#include <rtems/score/rbheap.h>
 #include <rtems/score/threaddispatch.h>
 #include <errno.h>
 
@@ -58,20 +59,32 @@ const char rtems_test_name[] = "MALLOC 4";
 /* end of configuration */
 
 #ifndef CONFIGURE_MALLOC_BSP_SUPPORTS_SBRK
-void *rtems_heap_null_extend( Heap_Control *heap, size_t alloc_size )
+void *rtems_heap_null_extend( RBHeap_Control *heap, size_t alloc_size )
 {
   return rtems_heap_extend_via_sbrk( heap, alloc_size );
 }
 #endif
 
-char Malloc_Heap[ 1024 ] CPU_STRUCTURE_ALIGNMENT;
+/*
+ * A slab of the red-black tree heap has at most 4 KiB and begins at a multiple
+ * of its size.  A unit holds two slabs of this size.  The heap of a test case
+ * begins with an area of one unit.
+ */
+#define UNIT 8192
+
+/*
+ * The heap keeps a slab of descriptors in its first unit.  One block of more
+ * than half of the rest fits into the first unit, a second one does not.
+ */
+#define MORE_THAN_HALF \
+  ( ( UNIT - RBHEAP_SLAB_SIZE ) / 2 + RBHEAP_ALIGNMENT )
+
+static char Malloc_Heap[ 5 * UNIT ] RTEMS_ALIGNED( 4096 );
 
 /*
  * Use volatile to prevent compiler optimizations due to the malloc() builtin.
  */
 volatile int sbrk_count;
-
-Heap_Control TempHeap;
 
 size_t offset;
 
@@ -79,7 +92,8 @@ void *sbrk( ptrdiff_t incr )
 {
   void *p = (void *) -1;
 
-  printf( "sbrk(%td)\n", incr );
+  rtems_test_assert( incr % (ptrdiff_t) UNIT == 0 );
+  printf( "sbrk(%td * UNIT)\n", incr / (ptrdiff_t) UNIT );
   if ( sbrk_count == -1 ) {
     p = (void *) -2;
     sbrk_count = 0;
@@ -131,11 +145,9 @@ rtems_task Init( rtems_task_argument argument )
 {
   (void) argument;
 
-  Heap_Control             *real_heap;
   const Memory_Information *mem;
   Memory_Area              *area;
   size_t                    i;
-  rtems_status_code         sc;
 
   void *p;
 
@@ -144,12 +156,6 @@ rtems_task Init( rtems_task_argument argument )
   puts( "Heap extend before multitasking" );
   rtems_test_assert( early_extend_status == RTEMS_SUCCESSFUL );
   rtems_test_assert( early_extend_size_after > early_extend_size_before );
-
-  puts( "Heap extend with thread dispatching disabled" );
-  _Thread_Dispatch_disable();
-  sc = rtems_heap_extend( Early_extend_area, sizeof( Early_extend_area ) );
-  _Thread_Dispatch_enable( _Per_CPU_Get() );
-  rtems_test_assert( sc == RTEMS_INCORRECT_STATE );
 
   mem = _Memory_Get();
 
@@ -160,16 +166,12 @@ rtems_task Init( rtems_task_argument argument )
 
   area = _Memory_Get_area( mem, 0 );
 
-  /* Safe information on real heap */
-  real_heap = malloc_get_heap_pointer();
-  malloc_set_heap_pointer( &TempHeap );
-
   rtems_heap_set_sbrk_amount( 0 );
 
   puts( "No sbrk() amount" );
 
   sbrk_count = 0;
-  offset = 256;
+  offset = UNIT;
   _Memory_Initialize_by_size( area, &Malloc_Heap[ 0 ], offset );
 
   /* Some BSPs provide multiple memory areas.  Make them empty. */
@@ -180,17 +182,17 @@ rtems_task Init( rtems_task_argument argument )
   _Malloc_Initialize();
 
   errno = 0;
-  p = malloc( 256 );
+  p = malloc( UNIT );
   rtems_test_assert( p == NULL );
   rtems_test_assert( errno == ENOMEM );
   rtems_test_assert( sbrk_count == 0 );
 
-  rtems_heap_set_sbrk_amount( 256 );
+  rtems_heap_set_sbrk_amount( UNIT );
 
   puts( "Misaligned extend" );
 
   sbrk_count = 0;
-  offset = 256;
+  offset = UNIT;
   _Memory_Initialize_by_size( area, &Malloc_Heap[ 0 ], offset );
   _Malloc_Initialize();
 
@@ -198,14 +200,14 @@ rtems_task Init( rtems_task_argument argument )
   rtems_test_assert( p != NULL );
   rtems_test_assert( sbrk_count == 0 );
 
-  p = malloc( 257 );
+  p = malloc( UNIT + 1 );
   rtems_test_assert( p != NULL );
   rtems_test_assert( sbrk_count == 1 );
 
   puts( "Not enough sbrk() space" );
 
   sbrk_count = 0;
-  offset = 256;
+  offset = UNIT;
   _Memory_Initialize_by_size( area, &Malloc_Heap[ 0 ], offset );
   _Malloc_Initialize();
 
@@ -218,33 +220,30 @@ rtems_task Init( rtems_task_argument argument )
   puts( "Valid heap extend" );
 
   sbrk_count = 0;
-  offset = 256;
+  offset = UNIT;
   _Memory_Initialize_by_size( area, &Malloc_Heap[ 0 ], offset );
   _Malloc_Initialize();
 
-  p = malloc( 128 );
+  p = malloc( MORE_THAN_HALF );
   rtems_test_assert( p != NULL );
   rtems_test_assert( sbrk_count == 0 );
 
-  p = malloc( 128 );
+  p = malloc( MORE_THAN_HALF );
   rtems_test_assert( p != NULL );
   rtems_test_assert( sbrk_count == 1 );
 
   puts( "Invalid heap extend" );
 
   sbrk_count = -1;
-  offset = 256;
+  offset = UNIT;
   _Memory_Initialize_by_size( area, &Malloc_Heap[ 0 ], offset );
   _Malloc_Initialize();
 
   errno = 0;
-  p = malloc( 256 );
+  p = malloc( UNIT );
   rtems_test_assert( p == NULL );
   rtems_test_assert( errno == ENOMEM );
   rtems_test_assert( sbrk_count == 2 );
-
-  /* Restore information on real heap */
-  malloc_set_heap_pointer( real_heap );
 
   TEST_END();
 

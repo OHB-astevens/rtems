@@ -10,7 +10,7 @@
 
 /*
  * Copyright (C) 2016 Pavel Pisa
- * Copyright (C) 2014, 2024 embedded brains GmbH & Co. KG
+ * Copyright (C) 2014, 2026 embedded brains GmbH & Co. KG
  * Copyright (C) 2000, 2008 On-Line Applications Research Corporation (OAR)
  *
  * Redistribution and use in source and binary forms, with or without
@@ -81,6 +81,13 @@ extern "C" {
  *
  * @retval ::RTEMS_UNSATISFIED The requested operation was not successful.
  *
+ * @par Notes
+ * If the cache coherent allocator was not started, then the directive starts
+ * it with the area. The system initialization starts the cache coherent
+ * allocator after bsp_start() with the cache coherent areas of the BSP. This
+ * happens only if the application uses rtems_cache_coherent_allocate(),
+ * rtems_cache_coherent_free() or rtems_cache_coherent_add_area().
+ *
  * @par Constraints
  * @parblock
  * The following constraints apply to this directive:
@@ -88,6 +95,8 @@ extern "C" {
  * - The directive is not included in the pre-qualified feature set of RTEMS.
  *   Applications which are restricted to only use interfaces of the
  *   pre-qualified feature set of RTEMS shall not use the directive.
+ *
+ * - The directive may be called from within system initialization context.
  *
  * - The directive may be called from within device driver initialization
  *   context.

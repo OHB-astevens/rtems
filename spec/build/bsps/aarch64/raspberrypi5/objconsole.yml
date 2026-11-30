@@ -10,6 +10,8 @@ includes: []
 install: []
 links:
 - role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
   uid: ../../optconsoleirq
 - role: build-dependency
   uid: ../../objdevserialarmpl011

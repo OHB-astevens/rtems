@@ -3,10 +3,10 @@
 /**
  * @file
  *
- * @ingroup MallocSupport
+ * @ingroup libcsupport
  *
- * @brief This source file contains the implementation of
- *   _Workspace_Allocate_with_fallback() and _Workspace_Free_with_fallback().
+ * @brief This source file contains the default definitions of
+ *   ::_Malloc_Descriptor_begin and ::_Malloc_Descriptor_size.
  */
 
 /*
@@ -39,35 +39,7 @@
 #endif
 
 #include <rtems/score/wkspacedata.h>
-#include <rtems/score/assert.h>
-#include <rtems/score/heapimpl.h>
-#include <rtems/score/wkspace.h>
-#include <rtems/malloc.h>
 
-#include <stdlib.h>
+void *const _Malloc_Descriptor_begin = NULL;
 
-void *_Workspace_Allocate_with_fallback( size_t size )
-{
-  void *ptr;
-
-  ptr = _Heap_Allocate( &_Workspace_Area, size );
-
-  if ( ptr == NULL ) {
-    ptr = rtems_malloc( size );
-  }
-
-  return ptr;
-}
-
-void _Workspace_Free_with_fallback( void *ptr )
-{
-  if ( _Workspace_Is_in_storage_area( ptr ) ) {
-    bool ok;
-
-    ok = _Heap_Free( &_Workspace_Area, ptr );
-    _Assert( ok );
-    (void) ok;
-  } else {
-    free( ptr );
-  }
-}
+const uintptr_t _Malloc_Descriptor_size = 0;

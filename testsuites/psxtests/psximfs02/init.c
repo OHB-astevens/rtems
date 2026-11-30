@@ -46,6 +46,67 @@
 
 const char rtems_test_name[] = "PSXIMFS 2";
 
+/*
+ * The linker wraps the allocator functions.  While the budget is not
+ * negative, each allocation takes one from the budget, and an allocation with
+ * an empty budget fails.
+ */
+static int allocation_budget = -1;
+
+void *__real_malloc( size_t size );
+
+void *__real_calloc( size_t nelem, size_t elsize );
+
+void *__real_realloc( void *ptr, size_t size );
+
+void *__wrap_malloc( size_t size );
+
+void *__wrap_calloc( size_t nelem, size_t elsize );
+
+void *__wrap_realloc( void *ptr, size_t size );
+
+static bool take_allocation( void )
+{
+  if ( allocation_budget < 0 ) {
+    return true;
+  }
+
+  if ( allocation_budget == 0 ) {
+    errno = ENOMEM;
+    return false;
+  }
+
+  --allocation_budget;
+  return true;
+}
+
+void *__wrap_malloc( size_t size )
+{
+  if ( !take_allocation() ) {
+    return NULL;
+  }
+
+  return __real_malloc( size );
+}
+
+void *__wrap_calloc( size_t nelem, size_t elsize )
+{
+  if ( !take_allocation() ) {
+    return NULL;
+  }
+
+  return __real_calloc( nelem, elsize );
+}
+
+void *__wrap_realloc( void *ptr, size_t size )
+{
+  if ( !take_allocation() ) {
+    return NULL;
+  }
+
+  return __real_realloc( ptr, size );
+}
+
 /* forward declarations to avoid warnings */
 rtems_task Init( rtems_task_argument argument );
 
@@ -56,16 +117,9 @@ rtems_task Init( rtems_task_argument argument )
   static const char      mount_point[] = "dir01";
   static const char      fs_type[] = RTEMS_FILESYSTEM_TYPE_IMFS;
   static const char      slink_2_name[] = "node-slink-2";
-  static const uintptr_t mount_table_entry_size[] = {
-    sizeof( rtems_filesystem_mount_table_entry_t ) + sizeof( fs_type ) +
-    sizeof( rtems_filesystem_global_location_t )
-  };
-  static const uintptr_t slink_2_name_size[] = { sizeof( slink_2_name ) };
-  static const uintptr_t some_blocks[] = { MEMFILE_BYTES_PER_BLOCK * 10 };
   static const char      some_data[ MEMFILE_BYTES_PER_BLOCK * 11 ];
 
   int         status = 0;
-  void       *opaque;
   char        linkname_n[ 32 ] = { 0 };
   char        linkname_p[ 32 ] = { 0 };
   int         i;
@@ -123,17 +177,16 @@ rtems_task Init( rtems_task_argument argument )
   rtems_test_assert( status == -1 );
   rtems_test_assert( errno == EACCES );
 
-  puts( "Allocate most of heap with a little bit left" );
-  opaque = rtems_heap_greedy_allocate( some_blocks, 1 );
-
   puts( "Create an empty file." );
   status = mknod( "/foo", S_IFREG | S_IRWXU, 0LL );
   rtems_test_assert( status == 0 );
 
-  puts( "Then increase it's size to more than remaining space" );
+  puts( "Then increase it's size with ten allocations left" );
   fd = open( "/foo", O_WRONLY | O_TRUNC );
   rtems_test_assert( fd >= 0 );
+  allocation_budget = 10;
   status = write( fd, some_data, sizeof( some_data ) );
+  allocation_budget = -1;
   rtems_test_assert( status == -1 );
   rtems_test_assert( errno == ENOSPC );
 
@@ -142,12 +195,10 @@ rtems_task Init( rtems_task_argument argument )
   rtems_test_assert( status == 0 );
   status = remove( "/foo" );
   rtems_test_assert( status == 0 );
-  rtems_heap_greedy_free( opaque );
 
-  puts( "Allocate most of heap" );
-  opaque = rtems_heap_greedy_allocate( mount_table_entry_size, 1 );
-
-  printf( "Attempt to mount a fs at %s -- expect ENOMEM", mount_point );
+  puts( "Allow one allocation" );
+  printf( "Attempt to mount a fs at %s -- expect ENOMEM\n", mount_point );
+  allocation_budget = 1;
   status = mount(
     NULL,
     mount_point,
@@ -155,42 +206,37 @@ rtems_task Init( rtems_task_argument argument )
     RTEMS_FILESYSTEM_READ_WRITE,
     NULL
   );
+  allocation_budget = -1;
   rtems_test_assert( status == -1 );
   rtems_test_assert( errno == ENOMEM );
-
-  puts( "Freeing allocated memory" );
-  rtems_heap_greedy_free( opaque );
 
   puts( "Changing directory to /" );
   status = chdir( "/" );
   rtems_test_assert( status == 0 );
 
-  puts( "Allocate most of heap" );
-  opaque = rtems_heap_greedy_allocate( NULL, 0 );
-
+  puts( "Allow no allocation" );
   puts( "Attempt to create /node-link-2 for /node -- expect ENOMEM" );
+  allocation_budget = 0;
   status = link( "/node", "/node-link-2" );
+  allocation_budget = -1;
   rtems_test_assert( status == -1 );
   rtems_test_assert( errno == ENOMEM );
 
   puts( "Attempt to create /node-slink-2 for /node -- expect ENOMEM" );
+  allocation_budget = 0;
   status = symlink( "/node", "node-slink-2" );
+  allocation_budget = -1;
   rtems_test_assert( status == -1 );
   rtems_test_assert( errno == ENOMEM );
 
-  puts( "Freeing allocated memory" );
-  rtems_heap_greedy_free( opaque );
-
-  puts( "Allocate most of heap" );
-  opaque = rtems_heap_greedy_allocate( slink_2_name_size, 1 );
-
-  printf( "Attempt to create %s for /node -- expect ENOMEM", slink_2_name );
+  puts( "Allow one allocation" );
+  printf( "Attempt to create %s for /node -- expect ENOMEM\n", slink_2_name );
+  allocation_budget = 1;
   status = symlink( "/node", slink_2_name );
+  allocation_budget = -1;
   rtems_test_assert( status == -1 );
   rtems_test_assert( errno == ENOMEM );
 
-  puts( "Freeing allocated memory" );
-  rtems_heap_greedy_free( opaque );
 
   puts( "Attempt to stat a hardlink" );
   status = lstat( "/node-link", &stat_buf );

@@ -40,9 +40,7 @@
 #include "config.h"
 #endif
 
-#include <rtems/score/apimutex.h>
 #include <rtems/score/wkspace.h>
-#include <rtems/score/protectedheap.h>
 #include <rtems/rtems/support.h>
 
 bool rtems_workspace_get_information( Heap_Information_block *the_info )
@@ -51,7 +49,9 @@ bool rtems_workspace_get_information( Heap_Information_block *the_info )
     return false;
   }
 
-  return _Protected_heap_Get_information( &_Workspace_Area, the_info );
+  _Workspace_Get_information( the_info );
+
+  return true;
 }
 
 bool rtems_workspace_allocate( size_t bytes, void **pointer )
@@ -69,13 +69,7 @@ bool rtems_workspace_allocate( size_t bytes, void **pointer )
     return false;
   }
 
-  /*
-   * With the fallback, _Workspace_Allocate() allocates from the C Program Heap
-   * if the storage area is exhausted.
-   */
-  _RTEMS_Lock_allocator();
   ptr = _Workspace_Allocate( bytes );
-  _RTEMS_Unlock_allocator();
 
   if ( !ptr ) {
     return false;
@@ -87,9 +81,7 @@ bool rtems_workspace_allocate( size_t bytes, void **pointer )
 
 bool rtems_workspace_free( void *pointer )
 {
-  _RTEMS_Lock_allocator();
   _Workspace_Free( pointer );
-  _RTEMS_Unlock_allocator();
 
   return true;
 }
