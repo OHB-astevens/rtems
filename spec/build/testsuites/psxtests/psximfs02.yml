@@ -8,7 +8,10 @@ cxxflags: []
 enabled-by: true
 features: c cprogram
 includes: []
-ldflags: []
+ldflags:
+- -Wl,--wrap=malloc
+- -Wl,--wrap=calloc
+- -Wl,--wrap=realloc
 links: []
 source:
 - testsuites/psxtests/psximfs02/init.c
