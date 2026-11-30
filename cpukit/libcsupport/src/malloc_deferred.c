@@ -48,6 +48,15 @@
 
 #include "malloc_p.h"
 
+static void *_Malloc_Dirty( void *p, size_t size )
+{
+  if ( rtems_malloc_dirty_helper != NULL ) {
+    ( *rtems_malloc_dirty_helper )( p, size );
+  }
+
+  return p;
+}
+
 static void *_Malloc_Allocate(
   size_t    size,
   uintptr_t alignment,
@@ -55,46 +64,49 @@ static void *_Malloc_Allocate(
   bool      bound
 )
 {
-  RBHeap_Control *heap = &_Malloc_Heap;
+  RBHeap_Control *heap;
   void           *p;
   size_t          heap_size;
 
+  heap = &_Malloc_Heap;
   heap_size = size;
-  p = NULL;
 
 #if defined( RTEMS_SMP )
   if ( bound && alignment == 0 && boundary == 0 ) {
     p = _RBHeap_Allocate_from_processor( heap, size );
 
-    if ( p == NULL ) {
-      heap_size = _RBHeap_Round_for_processor( heap, size );
+    if ( p != NULL ) {
+      return _Malloc_Dirty( p, size );
     }
+
+    heap_size = _RBHeap_Round_for_processor( heap, size );
   }
 #else
   (void) bound;
 #endif
 
+  p = _RBHeap_Allocate_aligned_with_boundary(
+    heap,
+    heap_size,
+    alignment,
+    boundary
+  );
+
+  if ( p != NULL ) {
+    return _Malloc_Dirty( p, size );
+  }
+
+  if ( alignment != 0 || boundary != 0 ) {
+    return NULL;
+  }
+
+  p = ( *rtems_malloc_extend_handler )( heap, size );
+
   if ( p == NULL ) {
-    p = _RBHeap_Allocate_aligned_with_boundary(
-      heap,
-      heap_size,
-      alignment,
-      boundary
-    );
+    return NULL;
   }
 
-  if ( p == NULL && alignment == 0 && boundary == 0 ) {
-    p = ( *rtems_malloc_extend_handler )( heap, size );
-  }
-
-  /*
-   *  If the user wants us to dirty the allocated memory, then do it.
-   */
-  if ( p != NULL && rtems_malloc_dirty_helper != NULL ) {
-    ( *rtems_malloc_dirty_helper )( p, size );
-  }
-
-  return p;
+  return _Malloc_Dirty( p, size );
 }
 
 void *rtems_heap_allocate_aligned_with_boundary(
