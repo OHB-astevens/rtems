@@ -8,6 +8,14 @@ cppflags: []
 cxxflags:
 - ${COVERAGE_COMPILER_FLAGS}
 enabled-by: true
+extra-files:
+- cpukit/doxygen.h
+- cpukit/doxygen/appl-config.h
+- cpukit/doxygen/build.h
+- cpukit/doxygen/fdt-library.h
+- cpukit/doxygen/hash-algorithms.h
+- cpukit/doxygen/mainpage.h
+- cpukit/doxygen/top-level-groups.h
 includes: []
 install:
 - destination: ${BSP_INCLUDEDIR}
