@@ -50,7 +50,7 @@
 
 static void *_Malloc_Dirty( void *p, size_t size )
 {
-  if ( rtems_malloc_dirty_helper != NULL ) {
+  if ( p != NULL && rtems_malloc_dirty_helper != NULL ) {
     ( *rtems_malloc_dirty_helper )( p, size );
   }
 
@@ -101,10 +101,6 @@ static void *_Malloc_Allocate(
   }
 
   p = ( *rtems_malloc_extend_handler )( heap, size );
-
-  if ( p == NULL ) {
-    return NULL;
-  }
 
   return _Malloc_Dirty( p, size );
 }
