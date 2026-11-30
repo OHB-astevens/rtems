@@ -244,6 +244,9 @@ do-build: |
           ("GENERATE_TAGFILE", f"\"{rel(tagfile.abspath())}\""),
           ("HAVE_DOT", "NO"),
       ]
+      images = top.find_node("cpukit/doxygen/images")
+      if images is not None:
+          settings.append(("IMAGE_PATH", f"\"{rel(images.abspath())}\""))
       lines = [
           "# Run Doxygen in the directory DOXYGEN_BASE_DIRECTORY of the "
           "build.\n"
@@ -267,6 +270,9 @@ do-build: |
           shutil.rmtree(output.abspath(), ignore_errors=True)
           return
       tsk = tg.create_task(task_class.__name__, inputs, [tagfile])
+      if images is not None:
+          # A changed figure runs Doxygen again.
+          tsk.dep_nodes.extend(images.ant_glob("*.svg"))
       tsk.env = bld.env.derive()
       tsk.env.SDD_DOXYFILE = text
       tsk.doxyfile = doxyfile
