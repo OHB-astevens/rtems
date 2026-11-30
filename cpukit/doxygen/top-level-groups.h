@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2019, 2023 embedded brains GmbH & Co. KG
+ * Copyright (C) 2019, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -112,4 +112,75 @@
  * @ingroup RTEMSTestSuites
  *
  * @brief This group contains the test suites related to validation tests.
+ */
+
+/**
+ * @file contrib/cpukit/musl/src/time/__month_to_secs.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the __month_to_secs()
+ *   function.
+ */
+
+/**
+ * @file contrib/cpukit/musl/src/time/__secs_to_tm.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the __secs_to_tm()
+ *   function.
+ */
+
+/**
+ * @file contrib/cpukit/musl/src/time/__tm_to_secs.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the __tm_to_secs()
+ *   function.
+ */
+
+/**
+ * @file contrib/cpukit/musl/src/time/__utc.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the definition of the __utc string.
+ */
+
+/**
+ * @file contrib/cpukit/musl/src/time/__year_to_secs.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the __year_to_secs()
+ *   function.
+ */
+
+/**
+ * @file contrib/cpukit/musl/src/time/gmtime_r.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the gmtime_r()
+ *   function.
+ */
+
+/**
+ * @file contrib/cpukit/musl/src/time/time_impl.h
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This header file provides the interfaces of the time support
+ *   functions.
+ */
+
+/**
+ * @file contrib/cpukit/musl/src/time/timegm.c
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of the timegm()
+ *   function.
  */
