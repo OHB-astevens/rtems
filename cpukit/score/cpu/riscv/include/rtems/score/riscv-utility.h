@@ -33,6 +33,15 @@
  *   port.
  */
 
+/**
+ * @file contrib/cpukit/riscv-opcodes/encoding.h
+ *
+ * @ingroup RTEMSScoreCPURISCV
+ *
+ * @brief This header file provides the encodings of the RISC-V control and
+ *   status registers.
+ */
+
 #ifndef _RTEMS_SCORE_RISCV_UTILITY_H
 #define _RTEMS_SCORE_RISCV_UTILITY_H
 
