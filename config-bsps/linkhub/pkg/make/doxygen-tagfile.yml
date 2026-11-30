@@ -15,7 +15,7 @@ actions:
   enabled-by: true
   env: []
   expected-return-code: 0
-  working-directory: ${.:/input/config/directory}
+  working-directory: ${.:/component/deployment-directory}
 copyrights:
 - Copyright (C) 2022, 2026 embedded brains GmbH & Co. KG
 enabled-by: true

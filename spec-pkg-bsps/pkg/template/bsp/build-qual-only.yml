@@ -16,42 +16,6 @@ attributes:
     name: source
     role: input
     uid: build-config-qual-only
-  - exclude-patterns: []
-    hash: null
-    include-path:
-    - enabled-by: true
-      path:
-      - ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only/bsps/include
-      - ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only/cpukit/include
-    input:
-    - enabled-by: true
-      path:
-      - ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only/bsps/include
-      - ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only/cpukit/include
-    name: doxygen
-    role: input-to
-    strip-from-path:
-    - enabled-by: true
-      path: ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only
-    uid: build-ddf-sdd-doxyfile
-  - exclude-patterns: []
-    hash: null
-    include-path:
-    - enabled-by: true
-      path:
-      - ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only/bsps/include
-      - ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only/cpukit/include
-    input:
-    - enabled-by: true
-      path:
-      - ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only/bsps/include
-      - ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only/cpukit/include
-    name: doxygen
-    role: input-to
-    strip-from-path:
-    - enabled-by: true
-      path: ${.:/component/arch}/${.:/bsp}${.:/component/config:dash}-qual-only
-    uid: doc-ddf-sdd-doxyfile
   - arch: ${.:/component/arch}
     build-label: $${build-config-qual-only:/build-label}
     hash: null

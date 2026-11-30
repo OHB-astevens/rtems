@@ -31,7 +31,7 @@
 #ifndef __GR1553BC_LIST_H__
 #define __GR1553BC_LIST_H__
 
-/*!\file doc/gr1553bc_list.h
+/*!\file
  * \brief GR1553B BC driver
  *
  * \section OVERVIEW

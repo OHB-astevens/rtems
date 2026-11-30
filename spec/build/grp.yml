@@ -14,6 +14,8 @@ links:
   uid: cpukit/grp
 - role: build-dependency
   uid: testsuites/grp
+- role: build-dependency
+  uid: sdd
 type: build
 use-after: []
 use-before: []
