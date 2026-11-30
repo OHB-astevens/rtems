@@ -12,7 +12,7 @@
 /*
  * Copyright (C) 2016 Chris Johns <chrisj@rtems.org>
  *
- * Copyright (C) 2008, 2024 embedded brains GmbH & Co. KG
+ * Copyright (C) 2008, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -146,6 +146,20 @@ static inline rtems_vector_number bsp_interrupt_dispatch_index(
  * removing the last entry:
  * - bsp_interrupt_vector_install()
  * - bsp_interrupt_vector_remove()
+ *
+ * Optionally, the BSP may define the macro
+ * ``bsp_interrupt_record_is_spurious(vector)``.  Only the interrupt event
+ * recording uses it, see ``CONFIGURE_RECORD_INTERRUPTS_ENABLED``.  The
+ * recording installs a dispatch wrapper at each vector of the dispatch table.
+ * The wrapper produces the interrupt entry and exit events and calls the
+ * entries installed at the vector.  If no entry is installed, the wrapper
+ * handles the interrupt as spurious, unless the macro returns false for the
+ * vector.
+ *
+ * A BSP may dispatch a vector with
+ * bsp_interrupt_handler_dispatch_unlikely().  For this vector, an interrupt
+ * without an installed entry is no spurious interrupt, so the BSP defines the
+ * macro to return false for it.
  *
  * The following now deprecated functions are provided for backward
  * compatibility:

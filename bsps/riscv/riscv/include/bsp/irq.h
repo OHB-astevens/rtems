@@ -9,7 +9,7 @@
  */
 
 /*
- * Copyright (c) 2018 embedded brains GmbH & Co. KG
+ * Copyright (C) 2018, 2026 embedded brains GmbH & Co. KG
  *
  * Copyright (c) 2015 University of York.
  * Hesham Almatary <hesham@alumni.york.ac.uk>
@@ -56,6 +56,16 @@
 #define BSP_INTERRUPT_VECTOR_COUNT RISCV_INTERRUPT_VECTOR_EXTERNAL(RISCV_MAXIMUM_EXTERNAL_INTERRUPTS)
 
 #define BSP_INTERRUPT_CUSTOM_VALID_VECTOR
+
+#ifdef RTEMS_SMP
+/*
+ * In SMP configurations, the interrupt handler dispatches the software
+ * interrupt vector with bsp_interrupt_handler_dispatch_unlikely() after each
+ * inter-processor interrupt.
+ */
+#define bsp_interrupt_record_is_spurious( vector ) \
+  ( ( vector ) != RISCV_INTERRUPT_VECTOR_SOFTWARE )
+#endif
 
 #endif /* ASM */
 
