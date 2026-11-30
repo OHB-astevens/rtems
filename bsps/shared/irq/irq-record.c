@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2022 embedded brains GmbH & Co. KG
+ * Copyright (C) 2022, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -38,6 +38,10 @@
 
 #include <rtems/record.h>
 
+#if !defined( bsp_interrupt_record_is_spurious )
+#define bsp_interrupt_record_is_spurious( vector ) true
+#endif
+
 /* The regular interrupt entries are registered in this table */
 rtems_interrupt_entry *
 _Record_Interrupt_dispatch_table[ BSP_INTERRUPT_DISPATCH_TABLE_SIZE ];
@@ -63,7 +67,7 @@ static void _Record_Interrupt_handler( void *arg )
 
   if ( RTEMS_PREDICT_TRUE( entry != NULL ) ) {
     bsp_interrupt_dispatch_entries( entry );
-  } else {
+  } else if ( bsp_interrupt_record_is_spurious( vector ) ) {
 #if defined(RTEMS_SMP)
     bsp_interrupt_spurious( vector );
 #else
