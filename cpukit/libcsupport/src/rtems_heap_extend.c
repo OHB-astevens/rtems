@@ -51,21 +51,11 @@ rtems_status_code rtems_heap_extend( void *area_begin, uintptr_t area_size )
   switch ( _Malloc_System_state() ) {
     case MALLOC_SYSTEM_STATE_NORMAL:
       _RTEMS_Lock_allocator();
-      extended_size = _Heap_Extend(
-        RTEMS_Malloc_Heap,
-        area_begin,
-        area_size,
-        0
-      );
+      extended_size = _Heap_Extend( &_Malloc_Heap, area_begin, area_size, 0 );
       _RTEMS_Unlock_allocator();
       break;
     case MALLOC_SYSTEM_STATE_NO_PROTECTION:
-      extended_size = _Heap_Extend(
-        RTEMS_Malloc_Heap,
-        area_begin,
-        area_size,
-        0
-      );
+      extended_size = _Heap_Extend( &_Malloc_Heap, area_begin, area_size, 0 );
       break;
     default:
       return RTEMS_INCORRECT_STATE;

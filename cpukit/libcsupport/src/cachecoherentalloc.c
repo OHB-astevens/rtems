@@ -66,7 +66,7 @@ void *rtems_cache_coherent_allocate(
 
   heap = cache_coherent_heap;
   if ( heap == NULL ) {
-    heap = RTEMS_Malloc_Heap;
+    heap = &_Malloc_Heap;
   }
 
   ptr = _Heap_Allocate_aligned_with_boundary(
@@ -92,10 +92,10 @@ void rtems_cache_coherent_free( void *ptr )
     if ( _Heap_Free( heap, ptr ) ) {
       heap = NULL;
     } else {
-      heap = RTEMS_Malloc_Heap;
+      heap = &_Malloc_Heap;
     }
   } else {
-    heap = RTEMS_Malloc_Heap;
+    heap = &_Malloc_Heap;
   }
 
   if ( heap != NULL ) {

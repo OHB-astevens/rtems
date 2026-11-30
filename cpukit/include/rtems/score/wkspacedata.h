@@ -9,7 +9,7 @@
  *   and the @ref RTEMSImplApplConfig to define ::_Workspace_Size,
  *   ::_Workspace_Is_unified, ::_Workspace_Storage_area,
  *   ::_Workspace_Storage_size, ::_Workspace_TLS_area_count, and
- *   ::_Workspace_Fallback_heap.
+ *   ::_Workspace_Has_fallback.
  */
 
 /*
@@ -109,16 +109,13 @@ extern const uintptr_t _Workspace_Storage_size;
 extern const size_t _Workspace_TLS_area_count;
 
 /**
- * @brief This constant references the heap control of the C Program Heap if
- *   the RTEMS Workspace allocates from the C Program Heap when its storage
- *   area is exhausted.
- *
- * If the value is NULL, then the RTEMS Workspace uses only its storage area.
+ * @brief This constant is true, if the RTEMS Workspace allocates from the C
+ *   Program Heap when its storage area is exhausted, otherwise it is false.
  *
  * This constant is defined by the application configuration via
  * <rtems/confdefs.h> or a default configuration.
  */
-extern struct Heap_Control *const *const _Workspace_Fallback_heap;
+extern const bool _Workspace_Has_fallback;
 
 /**
  * @brief Allocates a memory block of the specified size from the workspace.
@@ -170,11 +167,14 @@ void *_Workspace_Allocate_with_fallback( size_t size );
 void _Workspace_Free_with_fallback( void *ptr );
 
 /**
- * @brief Initializes the C Program Heap separated from the RTEMS Workspace.
- *
- * @return Returns the heap control used for the C Program Heap.
+ * @brief This object is the heap control of the C Program Heap.
  */
-struct Heap_Control *_Workspace_Malloc_initialize_separate( void );
+extern struct Heap_Control _Malloc_Heap;
+
+/**
+ * @brief Initializes the C Program Heap separated from the RTEMS Workspace.
+ */
+void _Workspace_Malloc_initialize_separate( void );
 
 /** @} */
 

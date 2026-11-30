@@ -68,6 +68,7 @@
 #include <bsp/bootcard.h>
 
 #include <rtems/sysinit.h>
+#include <rtems/score/heap.h>
 
 #ifdef CONFIGURE_MALLOC_BSP_SUPPORTS_SBRK
 

@@ -47,6 +47,6 @@ int malloc_info( Heap_Information_block *the_info )
     return -1;
   }
 
-  _Protected_heap_Get_information( RTEMS_Malloc_Heap, the_info );
+  _Protected_heap_Get_information( &_Malloc_Heap, the_info );
   return 0;
 }

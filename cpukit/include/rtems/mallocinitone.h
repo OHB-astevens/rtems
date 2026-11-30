@@ -54,10 +54,9 @@ extern "C" {
  * This implementation should be used by BSPs which provide exactly one memory
  * area via _Memory_Get() to implement _Workspace_Malloc_initialize_separate().
  */
-static inline Heap_Control *_Malloc_Initialize_for_one_area(
-  Heap_Control *heap
-)
+static inline void _Malloc_Initialize_for_one_area( void )
 {
+  Heap_Control             *heap;
   const Memory_Information *mem;
   Memory_Area              *area;
   uintptr_t                 space_available;
@@ -65,7 +64,7 @@ static inline Heap_Control *_Malloc_Initialize_for_one_area(
   mem = _Memory_Get();
   _Assert( _Memory_Get_count( mem ) == 1 );
 
-  RTEMS_Malloc_Heap = heap;
+  heap = &_Malloc_Heap;
   area = _Memory_Get_area( mem, 0 );
   space_available = _Heap_Initialize(
     heap,
@@ -79,8 +78,6 @@ static inline Heap_Control *_Malloc_Initialize_for_one_area(
   } else {
     _Internal_error( INTERNAL_ERROR_NO_MEMORY_FOR_HEAP );
   }
-
-  return heap;
 }
 
 #ifdef __cplusplus

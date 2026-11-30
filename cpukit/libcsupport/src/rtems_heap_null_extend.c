@@ -39,6 +39,7 @@
 #endif
 
 #include <rtems/malloc.h>
+#include <rtems/score/heap.h>
 
 void *rtems_heap_null_extend(
   Heap_Control *heap RTEMS_UNUSED,

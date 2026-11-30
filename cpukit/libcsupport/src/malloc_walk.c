@@ -45,7 +45,7 @@
 
 bool malloc_walk( int source, bool printf_enabled )
 {
-  return _Protected_heap_Walk( RTEMS_Malloc_Heap, source, printf_enabled );
+  return _Protected_heap_Walk( &_Malloc_Heap, source, printf_enabled );
 }
 
 #endif

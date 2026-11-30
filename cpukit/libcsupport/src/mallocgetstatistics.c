@@ -56,11 +56,11 @@ int malloc_get_statistics( rtems_heap_statistics *stats )
   switch ( _Malloc_System_state() ) {
     case MALLOC_SYSTEM_STATE_NORMAL:
       _RTEMS_Lock_allocator();
-      _RTEMS_Get_heap_statistics( RTEMS_Malloc_Heap, stats );
+      _RTEMS_Get_heap_statistics( &_Malloc_Heap, stats );
       _RTEMS_Unlock_allocator();
       break;
     case MALLOC_SYSTEM_STATE_NO_PROTECTION:
-      _RTEMS_Get_heap_statistics( RTEMS_Malloc_Heap, stats );
+      _RTEMS_Get_heap_statistics( &_Malloc_Heap, stats );
       break;
     default:
       memset( stats, 0, sizeof( *stats ) );

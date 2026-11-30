@@ -57,7 +57,7 @@ static uintptr_t _Malloc_Greedy_prepare( void )
 {
   rtems_heap_statistics stats;
 
-  rtems_heap_sbrk_greedy_allocate( RTEMS_Malloc_Heap, SBRK_ALLOC_SIZE );
+  rtems_heap_sbrk_greedy_allocate( &_Malloc_Heap, SBRK_ALLOC_SIZE );
 
   _RTEMS_Lock_allocator();
   (void) malloc_get_statistics( &stats );

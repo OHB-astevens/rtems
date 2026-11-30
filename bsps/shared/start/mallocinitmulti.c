@@ -41,9 +41,7 @@
 #include <rtems/mallocinitmulti.h>
 #include <rtems/score/wkspacedata.h>
 
-static Heap_Control _Malloc_Heap;
-
-Heap_Control *_Workspace_Malloc_initialize_separate( void )
+void _Workspace_Malloc_initialize_separate( void )
 {
-  return _Malloc_Initialize_for_multiple_areas( &_Malloc_Heap );
+  _Malloc_Initialize_for_multiple_areas();
 }

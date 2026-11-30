@@ -39,14 +39,15 @@
 #endif
 
 #include <rtems/malloc.h>
+#include <rtems/score/heap.h>
 #include <rtems/sysinit.h>
 #include <rtems/score/wkspacedata.h>
 
-Heap_Control *RTEMS_Malloc_Heap;
+Heap_Control _Malloc_Heap;
 
 void _Malloc_Initialize( void )
 {
-  RTEMS_Malloc_Heap = _Workspace_Malloc_initialize_separate();
+  _Workspace_Malloc_initialize_separate();
 }
 
 RTEMS_SYSINIT_ITEM(

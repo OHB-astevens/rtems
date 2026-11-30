@@ -50,6 +50,8 @@
 extern "C" {
 #endif
 
+struct Heap_Control;
+
 /**
  * @defgroup MallocSupport Malloc Support
  *
@@ -60,33 +62,22 @@ extern "C" {
  * @{
  */
 
-/**
- *  @brief C program heap control.
- *
- *  This is the pointer to the heap control structure used to manage the C
- *  program heap.
- */
-extern Heap_Control *RTEMS_Malloc_Heap;
-
 void _Malloc_Initialize( void );
 
-typedef void *(*rtems_heap_extend_handler)(
-  Heap_Control *heap,
-  size_t alloc_size
+typedef void *( *rtems_heap_extend_handler )(
+  struct Heap_Control *heap,
+  size_t               alloc_size
 );
 
 /**
  *  @brief RTEMS Extend Heap via Sbrk
  */
 void *rtems_heap_extend_via_sbrk(
-  Heap_Control *heap,
-  size_t alloc_size
+  struct Heap_Control *heap,
+  size_t               alloc_size
 );
 
-void *rtems_heap_null_extend(
-  Heap_Control *heap,
-  size_t alloc_size
-);
+void *rtems_heap_null_extend( struct Heap_Control *heap, size_t alloc_size );
 
 extern const rtems_heap_extend_handler rtems_malloc_extend_handler;
 
@@ -120,8 +111,8 @@ void rtems_heap_set_sbrk_amount( ptrdiff_t sbrk_amount );
  * @see rtems_heap_extend_via_sbrk().
  */
 void rtems_heap_sbrk_greedy_allocate(
-  Heap_Control *heap,
-  size_t alloc_size
+  struct Heap_Control *heap,
+  size_t               alloc_size
 );
 
 /**

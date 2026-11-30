@@ -82,7 +82,7 @@ void *rtems_heap_allocate_aligned_with_boundary(
   uintptr_t boundary
 )
 {
-  Heap_Control *heap = RTEMS_Malloc_Heap;
+  Heap_Control *heap = &_Malloc_Heap;
   void         *p;
 
   switch ( _Malloc_System_state() ) {

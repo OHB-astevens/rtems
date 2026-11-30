@@ -82,7 +82,7 @@ void *realloc( void *ptr, size_t size )
     return NULL;
   }
 
-  heap = RTEMS_Malloc_Heap;
+  heap = &_Malloc_Heap;
 
   switch ( _Malloc_System_state() ) {
     case MALLOC_SYSTEM_STATE_NORMAL:

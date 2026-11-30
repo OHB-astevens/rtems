@@ -39,8 +39,6 @@
 #include <multiboot2.h>
 #include <multiboot2impl.h>
 
-#include <rtems/score/heap.h>
-
 #include <efi.h>
 
 #include <stdio.h>
@@ -70,8 +68,6 @@ static int already_processed = 0;
 static int bootservices_running = 0;
 
 static char multiboot_boot_args[256];
-
-extern Heap_Control *RTEMS_Malloc_Heap;
 
 #ifdef BSP_MULTIBOOT_SUPPORT
 

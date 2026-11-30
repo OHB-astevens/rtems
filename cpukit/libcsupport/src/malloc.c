@@ -79,7 +79,7 @@ size_t malloc_usable_size( void *area )
   }
 
   _Heap_Size_of_alloc_area(
-    RTEMS_Malloc_Heap,
+    &_Malloc_Heap,
     area,
     &size
   );

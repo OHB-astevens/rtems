@@ -35,6 +35,7 @@
 #include <tmacros.h>
 #include "test_support.h"
 #include <rtems/libcsupport.h>
+#include <rtems/score/heap.h>
 #include <rtems/malloc.h>
 #include <rtems/sysinit.h>
 #include <rtems/score/threaddispatch.h>
@@ -77,8 +78,6 @@ static char Malloc_Heap[ 5 * UNIT ] RTEMS_ALIGNED( 4096 );
  * Use volatile to prevent compiler optimizations due to the malloc() builtin.
  */
 volatile int sbrk_count;
-
-Heap_Control TempHeap;
 
 size_t offset;
 
@@ -139,7 +138,6 @@ rtems_task Init( rtems_task_argument argument )
 {
   (void) argument;
 
-  Heap_Control             *real_heap;
   const Memory_Information *mem;
   Memory_Area              *area;
   size_t                    i;
@@ -167,10 +165,6 @@ rtems_task Init( rtems_task_argument argument )
   }
 
   area = _Memory_Get_area( mem, 0 );
-
-  /* Safe information on real heap */
-  real_heap = malloc_get_heap_pointer();
-  malloc_set_heap_pointer( &TempHeap );
 
   rtems_heap_set_sbrk_amount( 0 );
 
@@ -250,9 +244,6 @@ rtems_task Init( rtems_task_argument argument )
   rtems_test_assert( p == NULL );
   rtems_test_assert( errno == ENOMEM );
   rtems_test_assert( sbrk_count == 2 );
-
-  /* Restore information on real heap */
-  malloc_set_heap_pointer( real_heap );
 
   TEST_END();
 

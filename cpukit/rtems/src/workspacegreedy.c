@@ -61,21 +61,18 @@ static const Greedy_Operations _Workspace_Greedy_operations = {
  */
 static uintptr_t _Workspace_Greedy_prepare( void )
 {
-  Heap_Control *const  *fallback_heap;
   rtems_heap_statistics stats;
   uintptr_t             size_bound;
 
-  fallback_heap = _Workspace_Fallback_heap;
-
-  if ( fallback_heap != NULL ) {
-    rtems_heap_sbrk_greedy_allocate( *fallback_heap, SBRK_ALLOC_SIZE );
+  if ( _Workspace_Has_fallback ) {
+    rtems_heap_sbrk_greedy_allocate( &_Malloc_Heap, SBRK_ALLOC_SIZE );
   }
 
   _RTEMS_Lock_allocator();
   (void) rtems_workspace_get_statistics( &stats );
   size_bound = stats.largest_free_size;
 
-  if ( fallback_heap != NULL ) {
+  if ( _Workspace_Has_fallback ) {
     (void) malloc_get_statistics( &stats );
 
     if ( stats.largest_free_size > size_bound ) {

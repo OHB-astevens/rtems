@@ -54,17 +54,16 @@ extern "C" {
  * memory area via _Memory_Get() to implement
  * _Workspace_Malloc_initialize_separate().
  */
-static inline Heap_Control *_Malloc_Initialize_for_multiple_areas(
-  Heap_Control *heap
-)
+static inline void _Malloc_Initialize_for_multiple_areas( void )
 {
+  Heap_Control                          *heap;
   const Memory_Information              *mem;
   Heap_Initialization_or_extend_handler  init_or_extend;
   uintptr_t                              page_size;
   size_t                                 i;
 
   mem = _Memory_Get();
-  RTEMS_Malloc_Heap = heap;
+  heap = &_Malloc_Heap;
   init_or_extend = _Heap_Initialize;
   page_size = CPU_HEAP_ALIGNMENT;
 
@@ -89,8 +88,6 @@ static inline Heap_Control *_Malloc_Initialize_for_multiple_areas(
   if ( init_or_extend == _Heap_Initialize ) {
     _Internal_error( INTERNAL_ERROR_NO_MEMORY_FOR_HEAP );
   }
-
-  return heap;
 }
 
 #ifdef __cplusplus
