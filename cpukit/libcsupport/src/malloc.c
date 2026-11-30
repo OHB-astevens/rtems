@@ -48,31 +48,32 @@
 
 void *malloc( size_t size )
 {
-  void *return_this;
+  void *p;
 
   if ( size == 0 ) {
     return NULL;
   }
 
-  return_this = rtems_heap_allocate_aligned_with_boundary( size, 0, 0 );
-  if ( !return_this ) {
+  p = rtems_heap_allocate_aligned_with_boundary( size, 0, 0 );
+
+  if ( p == NULL ) {
     errno = ENOMEM;
-    return (void *) 0;
+    return NULL;
   }
 
-  return return_this;
+  return p;
 }
 
 size_t malloc_usable_size( void *area )
 {
-  uintptr_t size = 0;
+  uintptr_t size;
 
   if ( area == NULL ) {
     return 0;
   }
 
   if ( !_RBHeap_Size_of_block( &_Malloc_Heap, area, &size ) ) {
-    size = 0;
+    return 0;
   }
 
   return (size_t) size;
