@@ -21,6 +21,8 @@ install:
   - bsps/nios2/nios2_iss/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: abi
 - role: build-dependency
   uid: start

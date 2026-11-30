@@ -22,6 +22,8 @@ install:
   - bsps/arm/realview-pbx-a9/start/linkcmds.realview_pbx_a9_qemu
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi

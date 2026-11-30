@@ -279,6 +279,8 @@ install:
   - bsps/arm/atsam/start/linkcmds.sdram
 links:
 - role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
   uid: abi
 - role: build-dependency
   uid: optchgclksram

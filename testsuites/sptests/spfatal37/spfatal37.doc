@@ -1,0 +1,12 @@
+This file describes the concepts tested by this test set.
+
+test set name: spfatal37
+
+directives:
+
+  - rtems_cache_coherent_allocate()
+
+concepts:
+
+  - Ensure that the system initialization stops if a cache-coherent area of
+    the BSP is too small for the cache-coherent heap.

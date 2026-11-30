@@ -46,6 +46,7 @@
 
 #include <bsp.h>
 #include <bsp/bootcard.h>
+#include <bsp/cachecoherent.h>
 #include <rtems/bspIo.h>
 #include <rtems/counter.h>
 #include <rtems/sysinit.h>
@@ -75,7 +76,8 @@ extern Triv121PgTbl BSP_pgtbl_setup(unsigned int *);
 extern void			BSP_pgtbl_activate(Triv121PgTbl);
 
 #define PPC_MIN_BAT_SIZE (128 * 1024)
-static char cc_memory[PPC_MIN_BAT_SIZE] RTEMS_ALIGNED(PPC_MIN_BAT_SIZE);
+char bsp_cache_coherent_memory[BSP_CACHE_COHERENT_MEMORY_SIZE]
+  RTEMS_ALIGNED(BSP_CACHE_COHERENT_MEMORY_SIZE);
 
 SPR_RW(SPRG1)
 
@@ -188,7 +190,6 @@ static void bsp_early( void )
    */
   setdbat(1, _IO_BASE, _IO_BASE, 0x10000000, IO_PAGE);
 
-
   /*
    * PCI devices memory area. Needed to access OpenPIC features
    * provided by the Raven
@@ -218,7 +219,6 @@ static void bsp_early( void )
 #else
   select_console(CONSOLE_SERIAL);
 #endif
-
 
   /*
    * Enable L2 Cache. Note that the set_L2CR(L2CR) codes checks for
@@ -372,8 +372,8 @@ static void bsp_early( void )
     setdbat(3, 0, 0, 0, 0);
   }
 
-  setdbat(3, (intptr_t) &cc_memory[0], (intptr_t) &cc_memory[0], PPC_MIN_BAT_SIZE, IO_PAGE);
-  rtems_cache_coherent_add_area(&cc_memory[0], PPC_MIN_BAT_SIZE);
+  setdbat(3, (intptr_t) &bsp_cache_coherent_memory[0],
+    (intptr_t) &bsp_cache_coherent_memory[0], PPC_MIN_BAT_SIZE, IO_PAGE);
 
 #if defined(DEBUG_BATS)
   ShowBATS();

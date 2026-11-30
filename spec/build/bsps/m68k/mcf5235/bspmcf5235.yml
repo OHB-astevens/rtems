@@ -24,6 +24,8 @@ install:
   - bsps/m68k/mcf5235/start/linkcmdsram
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi

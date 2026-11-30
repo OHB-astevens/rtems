@@ -3,15 +3,14 @@
 /**
  * @file
  *
- * @ingroup libcsupport
+ * @ingroup RTEMSBSPsSharedStartup
  *
  * @brief This source file contains the implementation of
- *   malloc_get_heap_pointer().
+ *   _Memory_coherent_Get() for a BSP without a cache-coherent area.
  */
 
 /*
- *  COPYRIGHT (c) 1989-2010.
- *  On-Line Applications Research Corporation (OAR).
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -39,11 +38,11 @@
 #include "config.h"
 #endif
 
-#include <rtems.h>
-#include <rtems/libcsupport.h>
-#include "malloc_p.h"
+#include <rtems/score/memory.h>
 
-Heap_Control *malloc_get_heap_pointer( void )
+static const Memory_Information _Memory_coherent_Information = { 0, NULL };
+
+const Memory_Information *_Memory_coherent_Get( void )
 {
-  return RTEMS_Malloc_Heap;
+  return &_Memory_coherent_Information;
 }

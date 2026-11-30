@@ -6,7 +6,7 @@
  * @ingroup RTEMSScoreWorkspace
  *
  * @brief This source file contains the default definition of
- *   ::_Workspace_Fallback_heap.
+ *   ::_Workspace_Has_fallback.
  */
 
 /*
@@ -40,4 +40,4 @@
 
 #include <rtems/score/wkspacedata.h>
 
-struct Heap_Control *const *const _Workspace_Fallback_heap;
+const bool _Workspace_Has_fallback = false;

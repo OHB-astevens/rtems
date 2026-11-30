@@ -3,13 +3,15 @@
 /**
  * @file
  *
- * @ingroup RTEMSScoreWorkspace
+ * @ingroup RTEMSBSPsSharedStartup
  *
- * @brief This source file contains the implementation of _Workspace_Free().
+ * @brief This source file contains the implementation of
+ *   _Memory_coherent_Get() for the area which bsp_start() maps by a data BAT
+ *   as cache-coherent memory.
  */
 
 /*
- * Copyright (C) 1989, 2008 On-Line Applications Research Corporation (OAR)
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -37,15 +39,20 @@
 #include "config.h"
 #endif
 
-#include <rtems/score/wkspace.h>
-#include <rtems/score/assert.h>
-#include <rtems/score/heapimpl.h>
+#include <bsp/cachecoherent.h>
+#include <rtems/score/memory.h>
 
-void _Workspace_Free( void *block )
+static Memory_Area _Memory_coherent_Areas[] = {
+  MEMORY_INITIALIZER(
+    &bsp_cache_coherent_memory[ 0 ],
+    &bsp_cache_coherent_memory[ BSP_CACHE_COHERENT_MEMORY_SIZE ]
+  )
+};
+
+static const Memory_Information _Memory_coherent_Information =
+  MEMORY_INFORMATION_INITIALIZER( _Memory_coherent_Areas );
+
+const Memory_Information *_Memory_coherent_Get( void )
 {
-  bool ok;
-
-  ok = _Heap_Free( &_Workspace_Area, block );
-  _Assert( ok );
-  (void) ok;
+  return &_Memory_coherent_Information;
 }

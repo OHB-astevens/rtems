@@ -21,6 +21,8 @@ install:
   - bsps/m68k/uC5282/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi

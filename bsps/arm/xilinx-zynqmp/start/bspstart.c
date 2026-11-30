@@ -57,8 +57,4 @@ void arm_generic_timer_get_config(uint32_t *frequency, uint32_t *irq)
 void bsp_start(void)
 {
   bsp_interrupt_initialize();
-  rtems_cache_coherent_add_area(
-    bsp_section_nocacheheap_begin,
-    (uintptr_t) bsp_section_nocacheheap_size
-  );
 }

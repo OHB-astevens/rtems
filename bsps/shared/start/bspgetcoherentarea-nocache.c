@@ -3,15 +3,14 @@
 /**
  * @file
  *
- * @ingroup libcsupport
+ * @ingroup RTEMSBSPsSharedStartup
  *
  * @brief This source file contains the implementation of
- *   malloc_set_heap_pointer().
+ *   _Memory_coherent_Get() for the section .nocacheheap.
  */
 
 /*
- *  COPYRIGHT (c) 1989-2010.
- *  On-Line Applications Research Corporation (OAR).
+ * Copyright (C) 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -39,11 +38,20 @@
 #include "config.h"
 #endif
 
-#include <rtems.h>
-#include <rtems/libcsupport.h>
-#include "malloc_p.h"
+#include <bsp/linker-symbols.h>
+#include <rtems/score/memory.h>
 
-void malloc_set_heap_pointer( Heap_Control *new_heap )
+static Memory_Area _Memory_coherent_Areas[] = {
+  MEMORY_INITIALIZER(
+    bsp_section_nocacheheap_begin,
+    bsp_section_nocacheheap_end
+  )
+};
+
+static const Memory_Information _Memory_coherent_Information =
+  MEMORY_INFORMATION_INITIALIZER( _Memory_coherent_Areas );
+
+const Memory_Information *_Memory_coherent_Get( void )
 {
-  RTEMS_Malloc_Heap = new_heap;
+  return &_Memory_coherent_Information;
 }

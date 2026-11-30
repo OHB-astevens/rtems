@@ -21,6 +21,8 @@ install:
   - bsps/powerpc/mpc8260ads/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../../obj
 - role: build-dependency
   uid: ../../objirq

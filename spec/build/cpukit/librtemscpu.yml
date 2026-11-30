@@ -217,6 +217,7 @@ install:
   - cpukit/include/rtems/score/processormaskimpl.h
   - cpukit/include/rtems/score/profiling.h
   - cpukit/include/rtems/score/protectedheap.h
+  - cpukit/include/rtems/score/rbheap.h
   - cpukit/include/rtems/score/rbtree.h
   - cpukit/include/rtems/score/rbtreeimpl.h
   - cpukit/include/rtems/score/scheduler.h
@@ -269,6 +270,7 @@ install:
   - cpukit/include/rtems/score/watchdog.h
   - cpukit/include/rtems/score/watchdogimpl.h
   - cpukit/include/rtems/score/watchdogticks.h
+  - cpukit/include/rtems/score/wkspace.h
   - cpukit/include/rtems/score/wkspacedata.h
 - destination: ${BSP_INCLUDEDIR}/sys
   source:

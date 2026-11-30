@@ -22,6 +22,8 @@ install:
   - bsps/mips/hurricane/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi

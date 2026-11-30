@@ -38,15 +38,17 @@
 #include "config.h"
 #endif
 
+#include "malloc_p.h"
+
 #include <rtems/malloc.h>
 #include <rtems/sysinit.h>
 #include <rtems/score/wkspacedata.h>
 
-Heap_Control *RTEMS_Malloc_Heap;
+RBHeap_Control _Malloc_Heap = RBHEAP_INITIALIZER( "C Program Heap" );
 
 void _Malloc_Initialize( void )
 {
-  RTEMS_Malloc_Heap = _Workspace_Malloc_initialize_separate();
+  _Workspace_Malloc_initialize_separate();
 }
 
 RTEMS_SYSINIT_ITEM(

@@ -35,7 +35,14 @@ definition:
     brief: |
       This member contains the number of free bytes of the heap.
     definition: ${/c/if/size_t:/name} ${.:name}
-    description: null
+    description: |
+      The red-black tree heap keeps the descriptors of up to one more slab than it
+      needs. An allocation and a free at the bound of its reserve therefore do not
+      carve and free a slab each time. After the free of all blocks of a load, the
+      free size of this heap may stay below the free size before the load. The
+      difference is at most the size of one slab of descriptors. A slab which the
+      heap drains stays used until later frees complete the drain. Until then, the
+      difference is at most the size of two slabs.
     kind: member
     name: free_size
   variants: []
@@ -43,7 +50,9 @@ definition:
     brief: |
       This member contains the size in bytes of the largest free block of the heap.
     definition: ${/c/if/size_t:/name} ${.:name}
-    description: null
+    description: |
+      The size of a block in the processor bins of the C Program Heap does not count
+      for this member.
     kind: member
     name: largest_free_size
   variants: []
@@ -86,7 +95,9 @@ definition:
       This member contains the number of successful allocations since the
       initialization of the heap.
     definition: ${/c/if/uint32_t:/name} ${.:name}
-    description: null
+    description: |
+      An allocation from a bin of a processor block of the red-black tree heap is not
+      in the count.
     kind: member
     name: allocs
   variants: []
@@ -104,7 +115,9 @@ definition:
       This member contains the number of successful frees since the initialization of
       the heap.
     definition: ${/c/if/uint32_t:/name} ${.:name}
-    description: null
+    description: |
+      A free to a bin of a processor block of the red-black tree heap is not in the
+      count.
     kind: member
     name: frees
   variants: []

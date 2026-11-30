@@ -22,6 +22,8 @@ install:
   - bsps/m68k/mcf5329/start/linkcmdsflash
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi

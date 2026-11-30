@@ -9,7 +9,7 @@
  *   and the @ref RTEMSImplApplConfig to define ::_Workspace_Size,
  *   ::_Workspace_Is_unified, ::_Workspace_Storage_area,
  *   ::_Workspace_Storage_size, ::_Workspace_TLS_area_count, and
- *   ::_Workspace_Fallback_heap.
+ *   ::_Workspace_Has_fallback.
  */
 
 /*
@@ -41,12 +41,13 @@
 #define _RTEMS_SCORE_WKSPACEDATA_H
 
 #include <rtems/score/basedefs.h>
+#include <rtems/score/heapinfo.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-struct Heap_Control;
+struct RBHeap_Control;
 
 /**
  * @defgroup RTEMSScoreWorkspace Workspace Handler
@@ -109,19 +110,18 @@ extern const uintptr_t _Workspace_Storage_size;
 extern const size_t _Workspace_TLS_area_count;
 
 /**
- * @brief This constant references the heap control of the C Program Heap if
- *   the RTEMS Workspace allocates from the C Program Heap when its storage
- *   area is exhausted.
- *
- * If the value is NULL, then the RTEMS Workspace uses only its storage area.
+ * @brief This constant is true, if the RTEMS Workspace allocates from the C
+ *   Program Heap when its storage area is exhausted, otherwise it is false.
  *
  * This constant is defined by the application configuration via
  * <rtems/confdefs.h> or a default configuration.
  */
-extern struct Heap_Control *const *const _Workspace_Fallback_heap;
+extern const bool _Workspace_Has_fallback;
 
 /**
  * @brief Allocates a memory block of the specified size from the workspace.
+ *
+ * The application configuration defines this function.
  *
  * @param size The size of the memory block.
  *
@@ -135,7 +135,8 @@ void *_Workspace_Allocate( size_t size );
 /**
  * @brief Frees memory to the workspace.
  *
- * This function frees the specified block of memory.
+ * This function frees the specified block of memory.  The application
+ * configuration defines this function.
  *
  * @param block The memory to free.
  *
@@ -146,35 +147,118 @@ void *_Workspace_Allocate( size_t size );
 void _Workspace_Free( void *block );
 
 /**
- * @brief Allocates a memory area from the RTEMS Workspace and, if its storage
- *   area is exhausted, from the C Program Heap.
- *
- * The application configuration uses this function to define
- * _Workspace_Allocate().
- *
- * @param size is the size in bytes of the memory area.
- *
- * @return Returns the begin address of the memory area, otherwise NULL.
+ * @brief This object is the heap control of the C Program Heap.
  */
-void *_Workspace_Allocate_with_fallback( size_t size );
+extern struct RBHeap_Control _Malloc_Heap;
 
 /**
- * @brief Frees a memory area which _Workspace_Allocate_with_fallback()
- *   returned.
+ * @brief Allocates a block of the size from the C Program Heap and bypasses
+ *   the processor blocks.
  *
- * The application configuration uses this function to define
- * _Workspace_Free().
+ * The fallback of the RTEMS Workspace uses this function, so that a block of
+ * the workspace never enters a bin.
  *
- * @param ptr is the begin address of the memory area.
+ * @param size is the size in bytes of the block.
+ *
+ * @return Returns the begin of the block, else NULL.
  */
-void _Workspace_Free_with_fallback( void *ptr );
+void *_Malloc_Allocate_unbound( size_t size );
 
 /**
  * @brief Initializes the C Program Heap separated from the RTEMS Workspace.
- *
- * @return Returns the heap control used for the C Program Heap.
  */
-struct Heap_Control *_Workspace_Malloc_initialize_separate( void );
+void _Workspace_Malloc_initialize_separate( void );
+
+/**
+ * @brief This constant is defined by the heap of the RTEMS Workspace which the
+ *   application configuration selects.
+ *
+ * The first-fit heap and the red-black tree heap define it, so that a link of
+ * both heaps fails.
+ */
+extern const bool _Workspace_Heap_selected;
+
+/**
+ * @brief This object is the red-black tree heap of the RTEMS Workspace.
+ *
+ * The application configuration uses this heap if it selects
+ * #RTEMS_WORKSPACE_ALLOCATOR_RED_BLACK_TREE.
+ */
+extern struct RBHeap_Control _Workspace_RBHeap;
+
+/**
+ * @brief Initializes ::_Workspace_RBHeap with the storage area of the RTEMS
+ *   Workspace.
+ */
+void _Workspace_RBHeap_initialize( void );
+
+/**
+ * @brief Stops the system initialization if the allocation size of the
+ *   thread-local storage exceeds the size which the storage area of the RTEMS
+ *   Workspace reserves for it.
+ */
+void _Workspace_Check_TLS_allocation_size( void );
+
+/**
+ * @brief Gets the statistics of the storage area of the RTEMS Workspace.
+ *
+ * The application configuration defines this function.
+ *
+ * @param[out] stats is the statistics.
+ *
+ * @param[out] largest_free_size is the size of the largest free block.
+ */
+void _Workspace_Get_statistics(
+  Heap_Statistics *stats,
+  uintptr_t       *largest_free_size
+);
+
+/**
+ * @brief Gets the information of the storage area of the RTEMS Workspace.
+ *
+ * The application configuration defines this function.
+ *
+ * @param[out] info is the information.
+ */
+void _Workspace_Get_information( Heap_Information_block *info );
+
+/**
+ * @brief The begin of the static descriptor area of the RTEMS Workspace.
+ *
+ * This constant is defined by the application configuration option
+ * #CONFIGURE_WORKSPACE_DESCRIPTOR_COUNT via <rtems/confdefs.h> if
+ * #CONFIGURE_WORKSPACE_ALLOCATOR selects the red-black tree heap.
+ */
+extern void *const _Workspace_Descriptor_begin;
+
+/**
+ * @brief The size in bytes of the static descriptor area of the RTEMS
+ *   Workspace.
+ *
+ * This constant is defined by the application configuration option
+ * #CONFIGURE_WORKSPACE_DESCRIPTOR_COUNT via <rtems/confdefs.h> if
+ * #CONFIGURE_WORKSPACE_ALLOCATOR selects the red-black tree heap.
+ */
+extern const uintptr_t _Workspace_Descriptor_size;
+
+/**
+ * @brief The begin of the static descriptor area of the C Program Heap.
+ *
+ * This constant is defined by the application configuration option
+ * #CONFIGURE_MALLOC_DESCRIPTOR_COUNT via <rtems/confdefs.h> or a default
+ * configuration.
+ */
+extern void *const _Malloc_Descriptor_begin;
+
+/**
+ * @brief The size in bytes of the static descriptor area of the C
+ *   Program Heap.
+ *
+ * This constant is defined by the application configuration option
+ * #CONFIGURE_MALLOC_DESCRIPTOR_COUNT via <rtems/confdefs.h> or a default
+ * configuration.
+ */
+extern const uintptr_t _Malloc_Descriptor_size;
 
 /** @} */
 

@@ -247,9 +247,9 @@ static void test_malloc_get_statistics( void )
   _Thread_Dispatch_disable();
   rv = malloc_get_statistics( &after );
   _Thread_Dispatch_enable( _Per_CPU_Get() );
-  rtems_test_assert( rv == EPROTO );
-  rtems_test_assert( after.size == 0 );
-  rtems_test_assert( after.free_size == 0 );
+  rtems_test_assert( rv == 0 );
+  rtems_test_assert( after.size != 0 );
+  rtems_test_assert( after.free_size != 0 );
 
   puts( "malloc_get_statistics - check the counters of malloc() and free()" );
   rv = malloc_get_statistics( &before );
@@ -348,7 +348,8 @@ static void test_rtems_heap_allocate_aligned_with_boundary( void )
   _Thread_Dispatch_disable();
   p = rtems_heap_allocate_aligned_with_boundary( 1, 1, 1 );
   _Thread_Dispatch_enable( _Per_CPU_Get() );
-  rtems_test_assert( p == NULL );
+  rtems_test_assert( p != NULL );
+  free( p );
 }
 
 static void test_rtems_malloc( void )

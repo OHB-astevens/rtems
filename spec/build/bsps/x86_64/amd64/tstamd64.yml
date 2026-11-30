@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- set-test-state:
+    reason: |
+      The _fini() of the tools calls the global destructors with a stack
+      which is not aligned to 16 bytes.  A destructor which frees memory
+      faults in the C Program Heap.
+    state: exclude
+    tests:
+    - exit03
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default: []
+description: ''
+enabled-by: true
+links: []
+type: build
