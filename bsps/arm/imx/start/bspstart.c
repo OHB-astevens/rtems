@@ -222,9 +222,5 @@ void bsp_start(void)
 {
   imx_find_gic(bsp_fdt_get());
   bsp_interrupt_initialize();
-  rtems_cache_coherent_add_area(
-    bsp_section_nocacheheap_begin,
-    (uintptr_t) bsp_section_nocacheheap_size
-  );
   imx_ccm_enable_eth2_clk();
 }

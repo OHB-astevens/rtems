@@ -11,6 +11,8 @@ install: []
 ldflags: []
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../../obj
 - role: build-dependency
   uid: ../../objgrlib

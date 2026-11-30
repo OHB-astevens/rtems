@@ -11,6 +11,8 @@ install: []
 ldflags: []
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi

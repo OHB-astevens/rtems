@@ -11,7 +11,7 @@
  */
 
 /*
- * Copyright (c) 2014 embedded brains GmbH & Co. KG
+ * Copyright (C) 2014, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -43,10 +43,14 @@
 #include <rtems/malloc.h>
 #include <rtems/score/apimutex.h>
 #include <rtems/score/heapimpl.h>
+#include <rtems/score/interr.h>
+#include <rtems/score/memory.h>
 #include <rtems/score/sysstate.h>
+#include <rtems/sysinit.h>
 
 static Heap_Control cache_coherent_heap_instance;
 
+/* The reference is NULL until the first area starts the heap */
 static Heap_Control *cache_coherent_heap;
 
 void *rtems_cache_coherent_allocate(
@@ -103,7 +107,9 @@ void rtems_cache_coherent_free( void *ptr )
 
 static rtems_status_code add_area( void *area_begin, uintptr_t area_size )
 {
-  Heap_Control *heap = cache_coherent_heap;
+  Heap_Control *heap;
+
+  heap = cache_coherent_heap;
 
   if ( heap == NULL ) {
     heap = &cache_coherent_heap_instance;
@@ -126,7 +132,9 @@ rtems_status_code rtems_cache_coherent_add_area(
 )
 {
   rtems_status_code sc;
-  bool              needs_locking = _System_state_Is_up( _System_state_Get() );
+  bool              needs_locking;
+
+  needs_locking = _System_state_Is_up( _System_state_Get() );
 
   if ( needs_locking ) {
     _RTEMS_Lock_allocator();
@@ -140,3 +148,42 @@ rtems_status_code rtems_cache_coherent_add_area(
 
   return sc;
 }
+
+static void cache_coherent_initialize( void )
+{
+  const Memory_Information *mem;
+  size_t                    i;
+  rtems_status_code         sc;
+
+  mem = _Memory_coherent_Get();
+
+  for ( i = 0; i < _Memory_Get_count( mem ); ++i ) {
+    Memory_Area *area;
+    uintptr_t    size;
+
+    area = _Memory_Get_area( mem, i );
+    size = _Memory_Get_free_size( area );
+
+    if ( size == 0 ) {
+      continue;
+    }
+
+    sc = add_area( _Memory_Get_free_begin( area ), size );
+
+    if ( sc != RTEMS_SUCCESSFUL ) {
+      _Internal_error( INTERNAL_ERROR_NO_MEMORY_FOR_HEAP );
+    }
+
+    _Memory_Consume( area, size );
+  }
+}
+
+/*
+ * The BSP initializes its cache-coherent areas in bsp_start().  The heap
+ * starts right after it, before a device driver allocates.
+ */
+RTEMS_SYSINIT_ITEM(
+  cache_coherent_initialize,
+  RTEMS_SYSINIT_BSP_START,
+  RTEMS_SYSINIT_ORDER_LAST
+);

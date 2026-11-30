@@ -77,10 +77,6 @@ void bsp_start(void)
   imxrt_disable_wait_mode();
 
   bsp_interrupt_initialize();
-  rtems_cache_coherent_add_area(
-    bsp_section_nocacheheap_begin,
-    (uintptr_t) bsp_section_nocacheheap_size
-  );
 }
 
 const void *bsp_fdt_get(void)

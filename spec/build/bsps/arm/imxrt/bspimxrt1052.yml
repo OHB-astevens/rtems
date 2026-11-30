@@ -21,6 +21,8 @@ install:
   - bsps/arm/imxrt/include/imxrt/imxrt1050-pinfunc.h
 links:
 - role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
   uid: obj-mimxrt1052
 source:
 - bsps/arm/imxrt/boards/evkbimxrt1050/clock-arm-pll-config.c

@@ -229,10 +229,6 @@ static void zynqmp_pcie_init(void)
 void bsp_start( void )
 {
   bsp_interrupt_initialize();
-  rtems_cache_coherent_add_area(
-    bsp_section_nocacheheap_begin,
-    (uintptr_t) bsp_section_nocacheheap_size
-  );
   zynqmp_ecc_init();
   zynqmp_pcie_init();
 }

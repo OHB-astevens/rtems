@@ -293,6 +293,18 @@ static inline void _Memory_Consume( Memory_Area *area, uintptr_t consume )
 const Memory_Information *_Memory_Get( void );
 
 /**
+ * @brief Return the memory information of the cache-coherent areas of this
+ *   platform.
+ *
+ * This function is provided by the Board Support Package (BSP).  Calling this
+ * function shall not have side-effects.  The cache-coherent heap starts on
+ * these areas in the system initialization step which follows bsp_start().
+ *
+ * @return The memory information of the cache-coherent areas.
+ */
+const Memory_Information *_Memory_coherent_Get( void );
+
+/**
  * @brief Allocate a memory area from the memory information.
  *
  * It is not possible to free the memory area allocated by this function.

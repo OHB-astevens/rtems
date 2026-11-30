@@ -23,6 +23,8 @@ install:
   - bsps/powerpc/shared/start/linkcmds.base
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../../obj
 - role: build-dependency
   uid: ../../objirq

@@ -23,6 +23,8 @@ install:
   - bsps/arm/csb336/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: abi
 - role: build-dependency
   uid: start

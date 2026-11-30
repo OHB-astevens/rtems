@@ -12,6 +12,8 @@ includes: []
 install: []
 links:
 - role: build-dependency
+  uid: ../../objcoherentnocache
+- role: build-dependency
   uid: grp
 - role: build-dependency
   uid: ../../tstqemu

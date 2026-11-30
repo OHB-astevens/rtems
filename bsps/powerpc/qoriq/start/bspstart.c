@@ -180,11 +180,6 @@ void bsp_start(void)
   qoriq_initialize_exceptions(_ISR_Stack_area_begin);
   bsp_interrupt_initialize();
 
-  rtems_cache_coherent_add_area(
-    bsp_section_nocacheheap_begin,
-    (uintptr_t) bsp_section_nocacheheap_size
-  );
-
 #ifndef QORIQ_IS_HYPERVISOR_GUEST
   /* Disable boot page translation */
 #if QORIQ_CHIP_IS_T_VARIANT(QORIQ_CHIP_VARIANT)

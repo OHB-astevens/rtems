@@ -23,6 +23,8 @@ install:
   - bsps/arm/gumstix/start/linkcmds
 links:
 - role: build-dependency
+  uid: ../../objcoherentdefault
+- role: build-dependency
   uid: ../grp
 - role: build-dependency
   uid: abi
