@@ -1,13 +1,14 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  This section describes configuration options related to adapting RTEMS behavior
+  to be aligned with the FACE Technical Standard.
 copyrights:
 - Copyright (C) 2022 On-Line Applications Research Corporation (OAR)
 description: |
-  This section describes configuration options related to adapting RTEMS behavior
-  to be aligned with the FACE Technical Standard. The FACE Technical Standard is
-  a product of the FACE Consortium which operates under the Open Group. The FACE
-  Consortium was founded by avionics organizations to improve the portability of
-  cockpit software across various platforms. It addresses technical and business
-  concerns.
+  The FACE Technical Standard is a product of the FACE Consortium which operates
+  under the Open Group. The FACE Consortium was founded by avionics organizations
+  to improve the portability of cockpit software across various platforms. It
+  addresses technical and business concerns.
 
   Most important from an RTEMS perspective, the FACE Technical Standard defines
   four POSIX profiles: Security, Safety Base, Safety Extended, and the General
