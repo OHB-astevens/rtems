@@ -98,18 +98,6 @@ do-build: |
               system_includes.append(os.path.normpath(line.strip()))
       return predefined, system_includes
 
-  def keep(path):
-      # The longest prefix of a source path in this map decides if the
-      # document contains the file.
-      rules = {"testsuites/": False, "testsuites/support/": True}
-      end = len(path)
-      while end >= 0:
-          decision = rules.get(path[:end + 1])
-          if decision is not None:
-              return decision
-          end = path.rfind("/", 0, end)
-      return True
-
   def get_extra_files(bld):
       # The extra files of an item belong to the build, but no task compiles
       # them.  Some of them hold only Doxygen groups.
@@ -136,8 +124,7 @@ do-build: |
           stack.extend(item.links())
       return nodes
 
-  def post_sdd(tg, bld, task_class, group, get_compiler_values, keep,
-               extra_files):
+  def post_sdd(tg, bld, task_class, group, get_compiler_values, extra_files):
       if getattr(tg, "posted", False):
           return
       tg.posted = True
@@ -169,18 +156,10 @@ do-build: |
                   include_paths.update(
                       node for node in getattr(other, "includes_nodes", [])
                       if in_build(node) and node.isdir())
-      inputs = []
-      for node in files:
-          if not node.name.endswith(suffixes) or not in_build(node):
-              continue
-          # A generated file follows the rule of its path in the source tree.
-          if node.is_child_of(bld.bldnode):
-              path = node.path_from(bld.bldnode)
-          else:
-              path = node.path_from(top)
-          if keep(path):
-              inputs.append(node)
-      inputs.sort(key=lambda node: node.abspath())
+      inputs = sorted(
+          (node for node in files
+           if node.name.endswith(suffixes) and in_build(node)),
+          key=lambda node: node.abspath())
 
       # Each path of the Doxyfile is relative to the base directory.  Doxygen
       # runs in the base directory, also for a Doxyfile which includes this
@@ -303,8 +282,7 @@ do-build: |
       group = bld.get_group("sdd")
       sdd = TaskGen.task_gen(bld=bld, name="sdd")
       sdd.post = functools.partial(post_sdd, sdd, bld, SddDoxygen, group,
-                                   get_compiler_values, keep,
-                                   get_extra_files(bld))
+                                   get_compiler_values, get_extra_files(bld))
       bld.add_to_group(sdd, group="sdd")
       if bld.is_install and "BUILD_DOCUMENTATION" in bld.env.ENABLE:
           bld.add_group("sdd-install", move=False)
