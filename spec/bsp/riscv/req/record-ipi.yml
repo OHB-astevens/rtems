@@ -1,0 +1,33 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by:
+  and:
+  - RTEMS_SMP
+  - or:
+    - bsps/riscv/noel
+    - bsps/riscv/riscv
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+- role: requirement-refinement
+  uid: /rtems/record/req/interrupt-entry
+- role: requirement-refinement
+  uid: /rtems/record/req/interrupt-exit
+rationale: |
+  The interrupt dispatch dispatches the software interrupt vector after each
+  inter-processor interrupt. No interrupt entry is installed for this vector in
+  general.
+requirement-type: functional
+text: |
+  Where the ${/acfg/if/record-interrupts-enabled:/name} application configuration
+  option is defined and the ${/acfg/if/record-per-processor-items:/name}
+  application configuration option is greater than zero, when a processor
+  services an inter-processor interrupt, the system shall produce an
+  ${/rtems/record/if/event:/enumerators[71]/name}
+  ${/rtems/record/glossary/recorditem:/term} followed by an
+  ${/rtems/record/if/event:/enumerators[72]/name}
+  ${/rtems/record/glossary/recorditem:/term} with the software interrupt vector
+  number as event data on the processor.
+type: requirement

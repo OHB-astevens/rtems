@@ -1,0 +1,242 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by:
+  and:
+  - RTEMS_SMP
+  - or:
+    - bsps/riscv/noel
+    - bsps/riscv/riscv
+links: []
+test-actions:
+- action-brief: |
+    Clear the items of all processors. Perform an action on the second processor
+    through an inter-processor interrupt. The action produces an item. Perform a
+    second action on the second processor, which ends after the interrupt of the
+    first action returned. Fetch the items of the second processor.
+  action-code: |
+    ClearRecords();
+    _SMP_Unicast_action( TARGET, Action, NULL );
+
+    /*
+     * The first action runs before the software interrupt vector is
+     * dispatched.  The processor carries out the second action in a later
+     * interrupt, so the first interrupt produced its exit item.
+     */
+    _SMP_Unicast_action( TARGET, Nop, NULL );
+    CollectProcessorRecords( ctx, TARGET );
+    KeepTestItems( ctx );
+  checks:
+  - brief: |
+      Check that the system produced an interrupt entry item and an interrupt exit
+      item with the software interrupt vector number after the item of the action.
+    code: |
+      size_t i;
+
+      T_eq_ulong( ctx->overflow, 0 );
+      i = FindItem( ctx, RTEMS_RECORD_USER( 1 ), TARGET );
+      T_ne_sz( i, SIZE_MAX );
+      T_true( IsItem(
+        ctx,
+        i + 1,
+        RTEMS_RECORD_INTERRUPT_ENTRY,
+        RISCV_INTERRUPT_VECTOR_SOFTWARE
+      ) );
+      T_true( IsItem(
+        ctx,
+        i + 2,
+        RTEMS_RECORD_INTERRUPT_EXIT,
+        RISCV_INTERRUPT_VECTOR_SOFTWARE
+      ) );
+    links:
+    - role: validation
+      uid: ../req/record-ipi
+  links: []
+test-brief: |
+  Tests the interrupt items of the event recording for an inter-processor
+  interrupt.
+test-context:
+- brief: |
+    This member contains the record fetch control.
+  description: null
+  member: rtems_record_fetch_control fetch
+- brief: |
+    This member provides the storage of the record fetch control.
+  description: null
+  member: rtems_record_item fetch_storage[ 64 ]
+- brief: |
+    This member contains the items fetched from the target processor.
+  description: null
+  member: rtems_record_item items[ 256 ]
+- brief: |
+    This member contains the count of fetched items.
+  description: null
+  member: size_t item_count
+- brief: |
+    This member contains the count of lost items.
+  description: null
+  member: rtems_record_data overflow
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- bsp/irq.h
+- rtems/record.h
+- rtems/score/percpu.h
+- rtems/score/smpimpl.h
+test-local-includes: []
+test-setup:
+  brief: null
+  code: |
+    T_assert_gt_u32( rtems_scheduler_get_processor_maximum(), TARGET );
+  description: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  #define TARGET 1
+
+  static void ClearRecords( void )
+  {
+    uint32_t cpu_index;
+
+    for (
+      cpu_index = 0; cpu_index < rtems_scheduler_get_processor_maximum();
+      ++cpu_index
+    ) {
+      Record_Control *control;
+
+      control = _Per_CPU_Get_by_index( cpu_index )->record;
+      control->tail = _Record_Head( control );
+    }
+  }
+
+  static void CollectProcessorRecords( Context *ctx, uint32_t cpu_index )
+  {
+    rtems_record_fetch_status status;
+    bool                      keep;
+
+    ctx->item_count = 0;
+    ctx->overflow = 0;
+    keep = false;
+    rtems_record_fetch_initialize(
+      &ctx->fetch,
+      ctx->fetch_storage,
+      RTEMS_ARRAY_SIZE( ctx->fetch_storage )
+    );
+
+    do {
+      size_t i;
+
+      status = rtems_record_fetch( &ctx->fetch );
+
+      for ( i = 0; i < ctx->fetch.fetched_count; ++i ) {
+        const rtems_record_item *item;
+        uint32_t                 event;
+
+        item = &ctx->fetch.fetched_items[ i ];
+        event = RTEMS_RECORD_GET_EVENT( item->event );
+
+        if ( event == RTEMS_RECORD_PROCESSOR ) {
+          keep = ( item->data == cpu_index );
+          continue;
+        }
+
+        if ( event == RTEMS_RECORD_PER_CPU_OVERFLOW ) {
+          ctx->overflow += item->data;
+          continue;
+        }
+
+        if ( keep && ctx->item_count < RTEMS_ARRAY_SIZE( ctx->items ) ) {
+          ctx->items[ ctx->item_count ] = *item;
+          ++ctx->item_count;
+        }
+      }
+    } while ( status == RTEMS_RECORD_FETCH_CONTINUE );
+  }
+
+  /*
+   * Keep only the items of the action and the interrupt items of the software
+   * interrupt vector.
+   */
+  static void KeepTestItems( Context *ctx )
+  {
+    size_t i;
+    size_t n;
+
+    n = 0;
+
+    for ( i = 0; i < ctx->item_count; ++i ) {
+      const rtems_record_item *item;
+      uint32_t                 event;
+
+      item = &ctx->items[ i ];
+      event = RTEMS_RECORD_GET_EVENT( item->event );
+
+      if (
+        ( ( event == RTEMS_RECORD_INTERRUPT_ENTRY ||
+            event == RTEMS_RECORD_INTERRUPT_EXIT ) &&
+          item->data == RISCV_INTERRUPT_VECTOR_SOFTWARE ) ||
+        event == RTEMS_RECORD_USER( 1 )
+      ) {
+        ctx->items[ n ] = *item;
+        ++n;
+      }
+    }
+
+    ctx->item_count = n;
+  }
+
+  static size_t FindItem(
+    const Context     *ctx,
+    rtems_record_event event,
+    rtems_record_data  data
+  )
+  {
+    size_t i;
+
+    for ( i = 0; i < ctx->item_count; ++i ) {
+      const rtems_record_item *item;
+
+      item = &ctx->items[ i ];
+
+      if ( RTEMS_RECORD_GET_EVENT( item->event ) == event && item->data == data ) {
+        return i;
+      }
+    }
+
+    return SIZE_MAX;
+  }
+
+  static bool IsItem(
+    const Context     *ctx,
+    size_t             index,
+    rtems_record_event event,
+    rtems_record_data  data
+  )
+  {
+    const rtems_record_item *item;
+
+    if ( index >= ctx->item_count ) {
+      return false;
+    }
+
+    item = &ctx->items[ index ];
+
+    return RTEMS_RECORD_GET_EVENT( item->event ) == event && item->data == data;
+  }
+
+  static void Nop( void *arg )
+  {
+    (void) arg;
+  }
+
+  static void Action( void *arg )
+  {
+    (void) arg;
+    rtems_record_produce( RTEMS_RECORD_USER( 1 ), rtems_scheduler_get_processor() );
+  }
+test-target: testsuites/validation/bsps/tc-riscv-record-ipi.c
+test-teardown: null
+type: test-case

@@ -1,0 +1,33 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by:
+  and:
+  - RTEMS_SMP
+  - or:
+    - bsps/riscv/noel
+    - bsps/riscv/riscv
+links:
+- role: requirement-refinement
+  uid: validation
+test-brief: |
+  This validation test suite provides an SMP configuration with the interrupt
+  items of the event recording enabled.
+test-code: |
+  const char rtems_test_name[] = "${.:/test-suite-name}";
+
+  #define CONFIGURE_MAXIMUM_PROCESSORS 4
+
+  #define CONFIGURE_RECORD_PER_PROCESSOR_ITEMS TEST_RECORD_PER_PROCESSOR_ITEMS
+
+  #define CONFIGURE_RECORD_INTERRUPTS_ENABLED
+
+  #define CONFIGURE_STACK_CHECKER_ENABLED
+
+  #include "ts-default.h"
+test-description: null
+test-includes: []
+test-local-includes:
+- ts-record.h
+test-target: testsuites/validation/ts-validation-record-smp-0.c
+type: test-suite
