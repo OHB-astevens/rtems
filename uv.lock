@@ -1462,7 +1462,7 @@ requires-dist = [
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "metrixpp", specifier = ">=1.8.1" },
     { name = "pykwalify", specifier = ">=1.8.0" },
-    { name = "specmake", specifier = ">=1.10.16" },
+    { name = "specmake", specifier = ">=1.10.17" },
     { name = "sphinx-book-theme", specifier = ">=1.1.4" },
     { name = "sphinx-copybutton", specifier = ">=0.5.2" },
 ]
@@ -1993,7 +1993,7 @@ wheels = [
 
 [[package]]
 name = "specmake"
-version = "1.10.16"
+version = "1.10.17"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gcovr" },
@@ -2015,9 +2015,9 @@ dependencies = [
     { name = "sphinxcontrib-serializinghtml" },
     { name = "yapf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ef/cb/a1f9424c471e860527b81d37f4b7fdf5db0f52a9fbfac83f317d7e15df8c/specmake-1.10.16.tar.gz", hash = "sha256:dfd45c7d9f7e07c13f52f29431945793a23f562ed1336820d473cb2d6321e881", size = 295812, upload-time = "2026-11-30T00:37:56.887Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b2/4c/39d2e835503dc217ab43b152114f8caa3c5b893f136dcee7640110dbfc35/specmake-1.10.17.tar.gz", hash = "sha256:df8696c411aaf1b938594c80499066580256dc88ddd3a194200338dac99659f0", size = 295810, upload-time = "2026-12-01T02:04:06.549Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/10/a1/a73a2cda04f9bc6ac4445ef6180ee2633456ba0e419fe3e765e5fd6221e9/specmake-1.10.16-py3-none-any.whl", hash = "sha256:cd9f24603e13501785a1f7fe2d3dbd42c35d0c635a109c8dd49f19677dda5cd2", size = 371163, upload-time = "2026-11-30T00:37:55.516Z" },
+    { url = "https://files.pythonhosted.org/packages/70/22/ba429be60dd149cf6550ddff62a92c9c492227502b9b7f4ac693cf34d512/specmake-1.10.17-py3-none-any.whl", hash = "sha256:d1f5aa0bdc122eab0fef2df1e629cc9f64a49da8deb3eed3ec06baaa563c0bd3", size = 371163, upload-time = "2026-12-01T02:04:05.362Z" },
 ]
 
 [[package]]
@@ -2037,14 +2037,14 @@ wheels = [
 
 [[package]]
 name = "specware"
-version = "1.3.52"
+version = "1.3.53"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "specitems" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/81/cd/a39a29c15a26b6e0c46c2e67abe4990ffedb39f71da3c47fdcd314e65c38/specware-1.3.52.tar.gz", hash = "sha256:9f946d359ae6fa128d6438fc34f256fc2b3fa65bb94d92b719b7967572a14941", size = 123642, upload-time = "2026-11-27T00:37:03.273Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ad/3b/e4982777a4c96b967db5aec7c31e5275b4a30b324aa9819d4566ea3127d3/specware-1.3.53.tar.gz", hash = "sha256:be190e36d8aef22b2286decd9ea722737e280f3139ba617b94566ecf251602b6", size = 123839, upload-time = "2026-12-01T01:55:21.861Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/b3/22b08409b2d0fb78328cbd40679b3be6ffab63d543b2461db61eee8b2635/specware-1.3.52-py3-none-any.whl", hash = "sha256:2e698aeb1ef90558517e0a7de3ae61f0ce78779e24ad0c7f261fbb400d0dca5a", size = 141766, upload-time = "2026-11-27T00:37:04.264Z" },
+    { url = "https://files.pythonhosted.org/packages/67/79/9f177525d26013c57920d44b5c24af88120afaac235ecac0c126e71b7876/specware-1.3.53-py3-none-any.whl", hash = "sha256:3af1f79ad608aecae8e0f4460a92473e0eccc4cf0e4f4b8121b333246d216ed3", size = 141958, upload-time = "2026-12-01T01:55:20.654Z" },
 ]
 
 [[package]]
