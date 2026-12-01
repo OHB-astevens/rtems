@@ -16,6 +16,8 @@ actions:
 - action: subprocess
   command:
   - gcovr
+  - --root
+  - ${.:/input/source/directory}
   - --include-internal-functions
   - --gcov-ignore-parse-errors
   - --json
@@ -34,7 +36,7 @@ actions:
   enabled-by: true
   env: []
   expected-return-code: 0
-  working-directory: ${.:/input/source/directory}
+  working-directory: ${.:/component/deployment-directory}
 copyrights:
 - Copyright (C) 2022, 2026 embedded brains GmbH & Co. KG
 enabled-by: true

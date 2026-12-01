@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 dependencies = [
     "clang-format==22.1.8",
     "distro>=1.9.0",
+    "gcovr",
     "jsonschema>=4.26.0",
     "metrixpp>=1.8.1",
     "pykwalify>=1.8.0",
@@ -18,3 +19,8 @@ dependencies = [
     "sphinx-book-theme>=1.1.4",
     "sphinx-copybutton>=0.5.2",
 ]
+
+# Release 8.8 of gcovr does not find the sources of a build with
+# -ffile-prefix-map, which records relative file names.
+[tool.uv.sources]
+gcovr = { git = "https://github.com/gcovr/gcovr", rev = "b830bb081f51418e8eaffb2be96c65355b4f4ab8" }
