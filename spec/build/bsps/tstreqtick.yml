@@ -5,6 +5,7 @@ actions:
     state: exclude
     tests:
     - cpuuse
+    - exampletrace
     - psx07
     - psx09
     - psx10
@@ -53,7 +54,7 @@ actions:
     - spqreslib
 build-type: option
 copyrights:
-- Copyright (C) 2020 embedded brains GmbH & Co. KG
+- Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
 default: []
 description: ''
 enabled-by: true

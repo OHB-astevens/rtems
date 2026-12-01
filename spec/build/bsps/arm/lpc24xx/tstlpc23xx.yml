@@ -9,6 +9,8 @@ actions:
     - cdtest
     - complex
     - crypt01
+    - example
+    - exampletrace
     - fileio
     - fsdosfsformat01
     - fsdosfsname02

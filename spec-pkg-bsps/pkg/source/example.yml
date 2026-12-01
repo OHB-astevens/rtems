@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
+destination-directory: ${.:/component/deployment-directory}/src/example
+directory: ${.:/component/workspace-directory}/modules/rtems/testsuites/examples/example
+enabled-by: true
+files: []
+license-info: []
+links:
+- hash: null
+  name: component
+  role: input
+  uid: ../component
+- hash: null
+  name: member
+  role: input-to
+  uid: ../deployment/archive
+patterns: '**/*'
+pkg-type: workspace
+type: pkg
+workspace-type: directory

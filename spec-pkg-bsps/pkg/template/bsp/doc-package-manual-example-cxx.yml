@@ -1,0 +1,81 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+attribute-actions: []
+attributes:
+  content: |
+    The package contains a C++ example application.  It prints a text under
+    the protection of a std::mutex.
+    The source of the example is :file:`src/example++/main.cc`.
+
+    Build the example application.  A successful build proves that the
+    tools of the package work on your host computer.
+
+    $${.:/subprocess:args=make RTEMS_CPU=%(.:/component/arch) RTEMS_BSP=%(.:/component/bsp)%(.:/component/config:dash)%(.:/component/bsp-qual-only:dash) clean,cwd=%(/pkg/source/example-cxx:/directory),hide=1}
+    $${.:/subprocess:args=make RTEMS_CPU=%(.:/component/arch) RTEMS_BSP=%(.:/component/bsp)%(.:/component/config:dash)%(.:/component/bsp-qual-only:dash),cwd=%(/pkg/source/example-cxx:/directory)}
+
+    If you get a different output, then there is something wrong with the
+    unpacked archive or your host computer setup.
+
+    Run the example application
+    :file:`b-$${.:/component/bsp}$${.:/component/config:dash}$${.:/component/bsp-qual-only:dash}/example-cxx.exe`
+    on a simulator or a target platform.
+
+    $${.:/subprocess:args=make RTEMS_CPU=%(.:/component/arch) RTEMS_BSP=%(.:/component/bsp)%(.:/component/config:dash)%(.:/component/bsp-qual-only:dash) run,cwd=%(/pkg/source/example-cxx:/directory)}
+
+    If you get a different output, then there is something wrong with the
+    unpacked archive or your host computer setup.
+  enabled-by: true
+  label: null
+  links:
+  - hash: null
+    name: component
+    role: input
+    uid: component
+  - hash: null
+    name: source
+    role: input
+    uid: /pkg/source/example-cxx
+  - exclude-patterns: []
+    hash: null
+    include-path: []
+    input:
+    - enabled-by: true
+      path:
+      - $${/pkg/source/example-cxx:/directory}
+    name: doxygen
+    role: input-to
+    strip-from-path:
+    - enabled-by: true
+      path: $${/pkg/component:/deployment-directory}
+    uid: doc-ddf-sdd-doxyfile
+  - hash: null
+    header: Build a C++ example application
+    header-is-optional: false
+    name: document-section
+    role: input-to
+    section-key: example
+    uid: doc-package-manual-examples-by-component
+  - hash: null
+    name: run-actions-member
+    params:
+      bsp: $${.:/component/bsp}$${.:/component/config:dash}$${.:/component/bsp-extra:dash}
+      working-directory: $${/pkg/source/example-cxx:/directory}
+    role: input-to
+    uid: build-examples-extra
+  - hash: null
+    name: run-actions-member
+    params:
+      bsp: $${.:/component/bsp}$${.:/component/config:dash}$${.:/component/bsp-qual-only:dash}
+      working-directory: $${/pkg/source/example-cxx:/directory}
+    role: input-to
+    uid: build-examples-qual-only
+  pkg-type: sphinx-section
+  type: pkg
+copyrights:
+- Copyright (C) 2020, 2024 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: add-package-template
+  uid: component
+pkg-type: template
+template-type: inline-item
+type: pkg
