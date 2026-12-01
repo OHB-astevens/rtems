@@ -33,6 +33,9 @@ attributes:
         key: BSP_START_COPY_FDT_FROM_U_BOOT
         value: 'False'
       - enabled-by: true
+        key: DOXYGEN_BASE_DIRECTORY
+        value: ../..
+      - enabled-by: true
         key: OPTIMIZATION_FLAGS
         value: -O2 -ffunction-sections -fdata-sections -frandom-seed=0
       - enabled-by: true
