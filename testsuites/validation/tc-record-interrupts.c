@@ -36,6 +36,7 @@
 #endif
 
 #include <rtems.h>
+#include <bsp/irq-generic.h>
 #include <rtems/record.h>
 #include <rtems/score/atomic.h>
 #include <rtems/score/percpu.h>
@@ -64,6 +65,15 @@
  * - Enable the testable interrupt vector, which has no interrupt entry, and
  *   raise it. The default interrupt handler of the test replaces the spurious
  *   interrupt fatal error.
+ *
+ *   - Check that the system produced an interrupt entry item and an interrupt
+ *     exit item with the vector number. Check that the default interrupt
+ *     handler was called between them, if the BSP handles the interrupt as
+ *     spurious.
+ *
+ * - Dispatch an interrupt vector which has no interrupt entry and which the
+ *   BSP handles as spurious with interrupts disabled. The default interrupt
+ *   handler of the test replaces the spurious interrupt fatal error.
  *
  *   - Check that the system produced an interrupt entry item and an interrupt
  *     exit item with the vector number around the call of the default
@@ -128,6 +138,12 @@ typedef struct {
    *   the testable interrupt vector.
    */
   uint32_t default_handler_counter;
+
+  /**
+   * @brief This member contains the interrupt vector for which the default
+   *   interrupt handler of the test counts the calls.
+   */
+  rtems_vector_number default_vector;
 } RtemsRecordValInterrupts_Context;
 
 static RtemsRecordValInterrupts_Context RtemsRecordValInterrupts_Instance;
@@ -301,7 +317,7 @@ void __wrap_bsp_interrupt_handler_default( rtems_vector_number vector )
 
   ctx = default_handler_context;
 
-  if ( ctx == NULL || vector != ctx->vector ) {
+  if ( ctx == NULL || vector != ctx->default_vector ) {
     __real_bsp_interrupt_handler_default( vector );
     return;
   }
@@ -314,7 +330,7 @@ void __wrap_bsp_interrupt_handler_default( rtems_vector_number vector )
  * Keep only the items of the test.  A clock tick interrupt may nest into the
  * interrupt of the test and produce items in between.
  */
-static void KeepTestItems( Context *ctx )
+static void KeepTestItems( Context *ctx, rtems_vector_number vector )
 {
   size_t i;
   size_t n;
@@ -332,7 +348,7 @@ static void KeepTestItems( Context *ctx )
       ( event == RTEMS_RECORD_INTERRUPT_ENTRY ||
         event == RTEMS_RECORD_INTERRUPT_EXIT ||
         event == RTEMS_RECORD_USER( 1 ) ) &&
-      item->data == ctx->vector
+      item->data == vector
     ) {
       ctx->items[ n ] = *item;
       ++n;
@@ -340,6 +356,60 @@ static void KeepTestItems( Context *ctx )
   }
 
   ctx->item_count = n;
+}
+
+static bool IsSpurious( rtems_vector_number vector )
+{
+#if defined( bsp_interrupt_record_is_spurious )
+  return bsp_interrupt_record_is_spurious( vector );
+#else
+  (void) vector;
+  return true;
+#endif
+}
+
+static void CountHandler(
+  void                   *arg,
+  const char             *info,
+  rtems_option            options,
+  rtems_interrupt_handler handler_routine,
+  void                   *handler_arg
+)
+{
+  uint32_t *count;
+
+  (void) info;
+  (void) options;
+  (void) handler_routine;
+  (void) handler_arg;
+  count = arg;
+  ++( *count );
+}
+
+static rtems_vector_number GetSpuriousVector( void )
+{
+  rtems_vector_number vector;
+
+  for ( vector = 0; vector < BSP_INTERRUPT_VECTOR_COUNT; ++vector ) {
+    rtems_interrupt_attributes attributes;
+    rtems_status_code          sc;
+    uint32_t                   count;
+
+    sc = rtems_interrupt_get_attributes( vector, &attributes );
+
+    if ( sc != RTEMS_SUCCESSFUL || !IsSpurious( vector ) ) {
+      continue;
+    }
+
+    count = 0;
+    sc = rtems_interrupt_handler_iterate( vector, CountHandler, &count );
+
+    if ( sc == RTEMS_SUCCESSFUL && count == 0 ) {
+      return vector;
+    }
+  }
+
+  return UINT32_MAX;
 }
 
 static void InterruptHandler( void *arg )
@@ -406,7 +476,7 @@ static void RtemsRecordValInterrupts_Action_0(
   T_rsc_success( sc );
   (void) rtems_interrupt_vector_disable( ctx->vector );
   CollectRecords( ctx );
-  KeepTestItems( ctx );
+  KeepTestItems( ctx, ctx->vector );
   sc = rtems_interrupt_entry_remove( ctx->vector, &entry );
   T_rsc_success( sc );
 
@@ -444,6 +514,8 @@ static void RtemsRecordValInterrupts_Action_1(
   rtems_status_code sc;
 
   ClearRecords();
+  ctx->default_handler_counter = 0;
+  ctx->default_vector = ctx->vector;
   default_handler_context = ctx;
   (void) rtems_interrupt_vector_enable( ctx->vector );
   sc = RaiseSoftwareInterrupt( ctx->vector );
@@ -451,7 +523,46 @@ static void RtemsRecordValInterrupts_Action_1(
   (void) rtems_interrupt_vector_disable( ctx->vector );
   default_handler_context = NULL;
   CollectRecords( ctx );
-  KeepTestItems( ctx );
+  KeepTestItems( ctx, ctx->vector );
+
+  /*
+   * Check that the system produced an interrupt entry item and an interrupt
+   * exit item with the vector number. Check that the default interrupt handler
+   * was called between them, if the BSP handles the interrupt as spurious.
+   */
+  size_t i;
+
+  T_eq_u32( ctx->default_handler_counter, IsSpurious( ctx->vector ) ? 1 : 0 );
+  T_eq_ulong( ctx->overflow, 0 );
+  i = FindItem( ctx, 0, RTEMS_RECORD_INTERRUPT_ENTRY, ctx->vector );
+  T_ne_sz( i, SIZE_MAX );
+  T_true( IsItem( ctx, i + 1, RTEMS_RECORD_INTERRUPT_EXIT, ctx->vector ) );
+}
+
+/**
+ * @brief Dispatch an interrupt vector which has no interrupt entry and which
+ *   the BSP handles as spurious with interrupts disabled. The default
+ *   interrupt handler of the test replaces the spurious interrupt fatal error.
+ */
+static void RtemsRecordValInterrupts_Action_2(
+  RtemsRecordValInterrupts_Context *ctx
+)
+{
+  rtems_interrupt_level level;
+  rtems_vector_number   vector;
+
+  vector = GetSpuriousVector();
+  T_assert_ne_u32( vector, UINT32_MAX );
+  ClearRecords();
+  ctx->default_handler_counter = 0;
+  ctx->default_vector = vector;
+  default_handler_context = ctx;
+  rtems_interrupt_local_disable( level );
+  bsp_interrupt_handler_dispatch_unchecked( vector );
+  rtems_interrupt_local_enable( level );
+  default_handler_context = NULL;
+  CollectRecords( ctx );
+  KeepTestItems( ctx, vector );
 
   /*
    * Check that the system produced an interrupt entry item and an interrupt
@@ -462,9 +573,9 @@ static void RtemsRecordValInterrupts_Action_1(
 
   T_eq_u32( ctx->default_handler_counter, 1 );
   T_eq_ulong( ctx->overflow, 0 );
-  i = FindItem( ctx, 0, RTEMS_RECORD_INTERRUPT_ENTRY, ctx->vector );
+  i = FindItem( ctx, 0, RTEMS_RECORD_INTERRUPT_ENTRY, vector );
   T_ne_sz( i, SIZE_MAX );
-  T_true( IsItem( ctx, i + 1, RTEMS_RECORD_INTERRUPT_EXIT, ctx->vector ) );
+  T_true( IsItem( ctx, i + 1, RTEMS_RECORD_INTERRUPT_EXIT, vector ) );
 }
 
 /**
@@ -475,7 +586,7 @@ static void RtemsRecordValInterrupts_Action_1(
  *   handler ran. Remove the interrupt entry. Keep the items of the processor
  *   which called the directives.
  */
-static void RtemsRecordValInterrupts_Action_2(
+static void RtemsRecordValInterrupts_Action_3(
   RtemsRecordValInterrupts_Context *ctx
 )
 {
@@ -546,6 +657,7 @@ T_TEST_CASE_FIXTURE(
   RtemsRecordValInterrupts_Action_0( ctx );
   RtemsRecordValInterrupts_Action_1( ctx );
   RtemsRecordValInterrupts_Action_2( ctx );
+  RtemsRecordValInterrupts_Action_3( ctx );
 }
 
 /** @} */
