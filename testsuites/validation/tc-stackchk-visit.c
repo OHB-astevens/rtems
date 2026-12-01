@@ -53,6 +53,8 @@
  * @ingroup TestsuitesValidation0
  * @ingroup TestsuitesValidationAcfg1
  *
+ * @brief Tests the action requirement of rtems_stack_checker_iterate().
+ *
  * The configuration of the test suite decides whether it enables the stack
  * checker, so the test skips the variants of the other state.
  *

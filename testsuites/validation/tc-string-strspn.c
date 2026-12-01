@@ -46,6 +46,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of strspn().
+ *
  * The string referenced by the `s2` parameter is followed by the first
  * character of the string referenced by the `s1` parameter which does not
  * occur in it. A segment of a proper prefix or of the whole string holds each

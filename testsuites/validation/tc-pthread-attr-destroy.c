@@ -46,6 +46,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of pthread_attr_destroy().
+ *
  * @{
  */
 

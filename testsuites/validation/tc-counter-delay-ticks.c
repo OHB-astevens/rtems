@@ -45,6 +45,8 @@
  *
  * @ingroup TestsuitesValidation0
  *
+ * @brief Tests the action requirement of rtems_counter_delay_ticks().
+ *
  * The test reads the RTEMS counter before and after the call. The difference
  * of the two values is the count of counter ticks which elapsed during the
  * call, plus the time of one counter read. The measured interval includes the

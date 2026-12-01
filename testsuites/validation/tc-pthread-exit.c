@@ -50,6 +50,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of pthread_exit().
+ *
  * @{
  */
 

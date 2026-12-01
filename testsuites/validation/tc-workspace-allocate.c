@@ -49,6 +49,8 @@
  *
  * @ingroup TestsuitesValidationHeap0
  *
+ * @brief Tests the action requirement of rtems_workspace_allocate().
+ *
  * @{
  */
 

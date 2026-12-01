@@ -265,6 +265,8 @@ static T_fixture RtemsMessageValPerf_Fixture = {
  * @defgroup RtemsMessageReqPerfReceiveTry \
  *   spec:/rtems/message/req/perf-receive-try
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -330,6 +332,8 @@ static bool RtemsMessageReqPerfReceiveTry_Teardown_Wrap(
 /**
  * @defgroup RtemsMessageReqPerfReceiveWaitForever \
  *   spec:/rtems/message/req/perf-receive-wait-forever
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -426,6 +430,8 @@ static bool RtemsMessageReqPerfReceiveWaitForever_Teardown_Wrap(
  * @defgroup RtemsMessageReqPerfReceiveWaitTimed \
  *   spec:/rtems/message/req/perf-receive-wait-timed
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -515,6 +521,8 @@ static bool RtemsMessageReqPerfReceiveWaitTimed_Teardown_Wrap(
 /**
  * @defgroup RtemsMessageReqPerfSend spec:/rtems/message/req/perf-send
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -580,6 +588,8 @@ static bool RtemsMessageReqPerfSend_Teardown_Wrap(
 /**
  * @defgroup RtemsMessageReqPerfSendOther \
  *   spec:/rtems/message/req/perf-send-other
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -664,6 +674,8 @@ static bool RtemsMessageReqPerfSendOther_Teardown_Wrap(
 /**
  * @defgroup RtemsMessageReqPerfSendOtherCpu \
  *   spec:/rtems/message/req/perf-send-other-cpu
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -770,6 +782,8 @@ static void RtemsMessageReqPerfSendOtherCpu_Cleanup(
 /**
  * @defgroup RtemsMessageReqPerfSendPreempt \
  *   spec:/rtems/message/req/perf-send-preempt
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */

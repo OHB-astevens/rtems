@@ -46,6 +46,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of memmove().
+ *
  * The memory areas lie in one buffer, so the offsets of the two areas arrange
  * their relative position. Two overlapping areas differ by the least distance
  * which the alignment of their start addresses permits. A memory area of the

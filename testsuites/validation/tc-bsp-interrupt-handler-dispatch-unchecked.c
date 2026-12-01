@@ -48,6 +48,9 @@
  *
  * @ingroup TestsuitesValidationIntr
  *
+ * @brief Tests the action requirement of
+ *   bsp_interrupt_handler_dispatch_unchecked().
+ *
  * The test sets the pointer to the first interrupt entry in the dispatch table
  * slot of the interrupt vector before it raises the interrupt. In SMP
  * configurations, the wrapper of the spurious interrupt handler sets the slot

@@ -222,6 +222,8 @@ static T_fixture RtemsSemValPerf_Fixture = {
 /**
  * @defgroup RtemsSemReqPerfMtxPiObtain spec:/rtems/sem/req/perf-mtx-pi-obtain
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -282,6 +284,8 @@ static bool RtemsSemReqPerfMtxPiObtain_Teardown_Wrap(
 /**
  * @defgroup RtemsSemReqPerfMtxPiRelease \
  *   spec:/rtems/sem/req/perf-mtx-pi-release
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -353,6 +357,8 @@ static bool RtemsSemReqPerfMtxPiRelease_Teardown_Wrap(
 /**
  * @defgroup RtemsSemReqPerfMtxPiReleaseOne \
  *   spec:/rtems/sem/req/perf-mtx-pi-release-one
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -439,6 +445,8 @@ static bool RtemsSemReqPerfMtxPiReleaseOne_Teardown_Wrap(
 /**
  * @defgroup RtemsSemReqPerfMtxPiReleaseOtherCpu \
  *   spec:/rtems/sem/req/perf-mtx-pi-release-other-cpu
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -543,6 +551,8 @@ static void RtemsSemReqPerfMtxPiReleaseOtherCpu_Cleanup(
  * @defgroup RtemsSemReqPerfMtxPiReleasePreempt \
  *   spec:/rtems/sem/req/perf-mtx-pi-release-preempt
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -622,6 +632,8 @@ static bool RtemsSemReqPerfMtxPiReleasePreempt_Teardown_Wrap(
 /**
  * @defgroup RtemsSemReqPerfMtxPiTry spec:/rtems/sem/req/perf-mtx-pi-try
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -692,6 +704,8 @@ static void RtemsSemReqPerfMtxPiTry_Cleanup( RtemsSemValPerf_Context *ctx )
 /**
  * @defgroup RtemsSemReqPerfMtxPiWaitForever \
  *   spec:/rtems/sem/req/perf-mtx-pi-wait-forever
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -779,6 +793,8 @@ static bool RtemsSemReqPerfMtxPiWaitForever_Teardown_Wrap(
 /**
  * @defgroup RtemsSemReqPerfMtxPiWaitTimed \
  *   spec:/rtems/sem/req/perf-mtx-pi-wait-timed
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */

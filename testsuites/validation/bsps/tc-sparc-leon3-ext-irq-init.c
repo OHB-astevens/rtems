@@ -47,6 +47,8 @@
  *
  * @ingroup TestsuitesBspsValidationBsp0
  *
+ * @brief Tests the action requirement of leon3_ext_irq_init().
+ *
  * @{
  */
 

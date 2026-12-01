@@ -48,6 +48,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of memchr().
+ *
  * The memory area starts inside a buffer filled with a byte which differs from
  * the byte to locate. Where the memory area holds more than two bytes, the
  * second byte holds a second match. Otherwise the first byte holds it. The

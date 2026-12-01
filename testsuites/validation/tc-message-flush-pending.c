@@ -46,6 +46,9 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of rtems_message_queue_flush() and
+ *   rtems_message_queue_get_number_pending().
+ *
  * @{
  */
 

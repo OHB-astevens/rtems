@@ -196,6 +196,8 @@ static T_fixture RtemsPartValPerf_Fixture = {
 /**
  * @defgroup RtemsPartReqPerfGetBuffer spec:/rtems/part/req/perf-get-buffer
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -255,6 +257,8 @@ static bool RtemsPartReqPerfGetBuffer_Teardown_Wrap(
 /**
  * @defgroup RtemsPartReqPerfGetNoBuffer \
  *   spec:/rtems/part/req/perf-get-no-buffer
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -336,6 +340,8 @@ static void RtemsPartReqPerfGetNoBuffer_Cleanup(
 /**
  * @defgroup RtemsPartReqPerfReturnBuffer \
  *   spec:/rtems/part/req/perf-return-buffer
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */

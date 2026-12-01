@@ -52,6 +52,8 @@
  * @ingroup TestsuitesValidationCxx0
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of assert().
+ *
  * @{
  */
 

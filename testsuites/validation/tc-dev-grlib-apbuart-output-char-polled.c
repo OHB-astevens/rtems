@@ -49,6 +49,8 @@
  *
  * @ingroup TestsuitesBspsValidationBsp0
  *
+ * @brief Tests the action requirement of apbuart_output_char_polled().
+ *
  * @{
  */
 

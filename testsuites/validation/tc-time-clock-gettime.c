@@ -54,6 +54,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of clock_gettime().
+ *
  * The software timecounter of the test suite advances at each read. The
  * prepare restores the counter after each of its reads, so the directive call
  * reads the same counter value. The expected time of each clock follows from

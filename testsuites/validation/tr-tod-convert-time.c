@@ -48,6 +48,8 @@
  * @ingroup TestsuitesValidationNoClock0
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement.
+ *
  * @{
  */
 

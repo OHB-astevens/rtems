@@ -45,6 +45,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of rtems_version_control_key_is_valid().
+ *
  * @{
  */
 

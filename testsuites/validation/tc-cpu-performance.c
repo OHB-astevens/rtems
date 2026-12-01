@@ -109,6 +109,8 @@ static T_fixture ScoreCpuValPerf_Fixture = {
 /**
  * @defgroup ScoreCpuReqPerfEmpty spec:/score/cpu/req/perf-empty
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -152,6 +154,8 @@ static bool ScoreCpuReqPerfEmpty_Teardown_Wrap(
 
 /**
  * @defgroup ScoreCpuReqPerfNops spec:/score/cpu/req/perf-nops
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */

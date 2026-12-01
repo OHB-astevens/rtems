@@ -47,6 +47,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of islower().
+ *
  * Each state of the character dimension provides a set of parameter values.
  * The action calls the function once for each value of the set. The set of the
  * other values contains each value of the type `unsigned char` which no other

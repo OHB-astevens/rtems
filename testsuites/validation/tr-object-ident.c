@@ -47,6 +47,9 @@
  * @ingroup TestsuitesValidationNoClock0
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of RTEMS_SEARCH_ALL_NODES,
+ *   RTEMS_SEARCH_LOCAL_NODE and RTEMS_SEARCH_OTHER_NODES.
+ *
  * @{
  */
 

@@ -44,6 +44,8 @@
  *
  * @ingroup TestsuitesValidationRecord0
  *
+ * @brief Tests the action requirement.
+ *
  * @{
  */
 

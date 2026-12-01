@@ -46,6 +46,9 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of rtems_message_queue_send() and
+ *   rtems_message_queue_urgent().
+ *
  * @{
  */
 

@@ -45,6 +45,8 @@
  *
  * @ingroup TestsuitesBspsValidationBsp0
  *
+ * @brief Tests the action requirement of irqamp_get_timestamp_registers().
+ *
  * @{
  */
 

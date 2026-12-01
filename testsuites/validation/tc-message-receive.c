@@ -50,6 +50,8 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of rtems_message_queue_receive().
+ *
  * @{
  */
 

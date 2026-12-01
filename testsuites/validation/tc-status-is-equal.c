@@ -44,6 +44,8 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of rtems_are_statuses_equal().
+ *
  * @{
  */
 

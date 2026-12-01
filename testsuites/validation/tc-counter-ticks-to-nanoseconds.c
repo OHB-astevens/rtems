@@ -46,6 +46,8 @@
  *
  * @ingroup TestsuitesValidation0
  *
+ * @brief Tests the action requirement of rtems_counter_ticks_to_nanoseconds().
+ *
  * The test initializes the converter with the frequency of the variant and
  * converts the counter ticks value of the variant. It compares the result with
  * the time rounded down and rounded up, which it computes in 64 bits.

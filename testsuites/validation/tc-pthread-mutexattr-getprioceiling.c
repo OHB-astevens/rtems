@@ -51,6 +51,8 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of pthread_mutexattr_getprioceiling().
+ *
  * @{
  */
 

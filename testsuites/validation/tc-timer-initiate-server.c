@@ -47,6 +47,9 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of rtems_timer_initiate_server() and
+ *   RTEMS_TIMER_SERVER_DEFAULT_PRIORITY.
+ *
  * @{
  */
 

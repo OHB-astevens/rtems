@@ -50,6 +50,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of rtems_task_exit().
+ *
  * @{
  */
 

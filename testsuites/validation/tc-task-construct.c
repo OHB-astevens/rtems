@@ -52,6 +52,8 @@
  * @ingroup TestsuitesValidation1
  * @ingroup TestsuitesValidationOneCpu1
  *
+ * @brief Tests the action requirement of rtems_task_construct().
+ *
  * @{
  */
 

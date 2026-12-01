@@ -51,6 +51,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of clock_nanosleep().
+ *
  * @{
  */
 

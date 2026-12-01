@@ -49,6 +49,9 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of
+ *   rtems_scheduler_get_maximum_priority().
+ *
  * @{
  */
 

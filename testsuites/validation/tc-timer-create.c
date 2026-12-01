@@ -47,6 +47,8 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of rtems_timer_create().
+ *
  * @{
  */
 

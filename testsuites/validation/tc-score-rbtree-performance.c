@@ -368,6 +368,8 @@ static T_fixture ScoreRbtreeValPerf_Fixture = {
  * @defgroup ScoreRbtreeReqPerfExtractMinimum1 \
  *   spec:/score/rbtree/req/perf-extract-minimum-1
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -452,6 +454,8 @@ static bool ScoreRbtreeReqPerfExtractMinimum1_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfExtractMinimum13 \
  *   spec:/score/rbtree/req/perf-extract-minimum-13
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -538,6 +542,8 @@ static bool ScoreRbtreeReqPerfExtractMinimum13_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfExtractMinimum2 \
  *   spec:/score/rbtree/req/perf-extract-minimum-2
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -622,6 +628,8 @@ static bool ScoreRbtreeReqPerfExtractMinimum2_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfExtractMinimum233 \
  *   spec:/score/rbtree/req/perf-extract-minimum-233
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -708,6 +716,8 @@ static bool ScoreRbtreeReqPerfExtractMinimum233_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfExtractMinimum3 \
  *   spec:/score/rbtree/req/perf-extract-minimum-3
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -792,6 +802,8 @@ static bool ScoreRbtreeReqPerfExtractMinimum3_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfExtractMinimum34 \
  *   spec:/score/rbtree/req/perf-extract-minimum-34
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -878,6 +890,8 @@ static bool ScoreRbtreeReqPerfExtractMinimum34_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfExtractMinimum5 \
  *   spec:/score/rbtree/req/perf-extract-minimum-5
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -962,6 +976,8 @@ static bool ScoreRbtreeReqPerfExtractMinimum5_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfExtractMinimum89 \
  *   spec:/score/rbtree/req/perf-extract-minimum-89
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -1048,6 +1064,8 @@ static bool ScoreRbtreeReqPerfExtractMinimum89_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfExtractRandom1 \
  *   spec:/score/rbtree/req/perf-extract-random-1
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -1132,6 +1150,8 @@ static bool ScoreRbtreeReqPerfExtractRandom1_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfExtractRandom13 \
  *   spec:/score/rbtree/req/perf-extract-random-13
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -1218,6 +1238,8 @@ static bool ScoreRbtreeReqPerfExtractRandom13_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfExtractRandom2 \
  *   spec:/score/rbtree/req/perf-extract-random-2
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -1302,6 +1324,8 @@ static bool ScoreRbtreeReqPerfExtractRandom2_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfExtractRandom233 \
  *   spec:/score/rbtree/req/perf-extract-random-233
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -1388,6 +1412,8 @@ static bool ScoreRbtreeReqPerfExtractRandom233_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfExtractRandom3 \
  *   spec:/score/rbtree/req/perf-extract-random-3
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -1472,6 +1498,8 @@ static bool ScoreRbtreeReqPerfExtractRandom3_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfExtractRandom34 \
  *   spec:/score/rbtree/req/perf-extract-random-34
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -1558,6 +1586,8 @@ static bool ScoreRbtreeReqPerfExtractRandom34_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfExtractRandom5 \
  *   spec:/score/rbtree/req/perf-extract-random-5
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -1642,6 +1672,8 @@ static bool ScoreRbtreeReqPerfExtractRandom5_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfExtractRandom89 \
  *   spec:/score/rbtree/req/perf-extract-random-89
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -1728,6 +1760,8 @@ static bool ScoreRbtreeReqPerfExtractRandom89_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertAscending1 \
  *   spec:/score/rbtree/req/perf-insert-ascending-1
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -1812,6 +1846,8 @@ static bool ScoreRbtreeReqPerfInsertAscending1_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfInsertAscending13 \
  *   spec:/score/rbtree/req/perf-insert-ascending-13
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -1898,6 +1934,8 @@ static bool ScoreRbtreeReqPerfInsertAscending13_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertAscending2 \
  *   spec:/score/rbtree/req/perf-insert-ascending-2
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -1982,6 +2020,8 @@ static bool ScoreRbtreeReqPerfInsertAscending2_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfInsertAscending233 \
  *   spec:/score/rbtree/req/perf-insert-ascending-233
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -2068,6 +2108,8 @@ static bool ScoreRbtreeReqPerfInsertAscending233_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertAscending3 \
  *   spec:/score/rbtree/req/perf-insert-ascending-3
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -2152,6 +2194,8 @@ static bool ScoreRbtreeReqPerfInsertAscending3_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfInsertAscending34 \
  *   spec:/score/rbtree/req/perf-insert-ascending-34
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -2238,6 +2282,8 @@ static bool ScoreRbtreeReqPerfInsertAscending34_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertAscending5 \
  *   spec:/score/rbtree/req/perf-insert-ascending-5
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -2322,6 +2368,8 @@ static bool ScoreRbtreeReqPerfInsertAscending5_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfInsertAscending89 \
  *   spec:/score/rbtree/req/perf-insert-ascending-89
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -2408,6 +2456,8 @@ static bool ScoreRbtreeReqPerfInsertAscending89_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertRandom1 \
  *   spec:/score/rbtree/req/perf-insert-random-1
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -2492,6 +2542,8 @@ static bool ScoreRbtreeReqPerfInsertRandom1_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfInsertRandom13 \
  *   spec:/score/rbtree/req/perf-insert-random-13
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -2578,6 +2630,8 @@ static bool ScoreRbtreeReqPerfInsertRandom13_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertRandom2 \
  *   spec:/score/rbtree/req/perf-insert-random-2
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -2662,6 +2716,8 @@ static bool ScoreRbtreeReqPerfInsertRandom2_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfInsertRandom233 \
  *   spec:/score/rbtree/req/perf-insert-random-233
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -2748,6 +2804,8 @@ static bool ScoreRbtreeReqPerfInsertRandom233_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertRandom3 \
  *   spec:/score/rbtree/req/perf-insert-random-3
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -2832,6 +2890,8 @@ static bool ScoreRbtreeReqPerfInsertRandom3_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfInsertRandom34 \
  *   spec:/score/rbtree/req/perf-insert-random-34
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -2918,6 +2978,8 @@ static bool ScoreRbtreeReqPerfInsertRandom34_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertRandom5 \
  *   spec:/score/rbtree/req/perf-insert-random-5
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -3003,6 +3065,8 @@ static bool ScoreRbtreeReqPerfInsertRandom5_Teardown_Wrap(
  * @defgroup ScoreRbtreeReqPerfInsertRandom89 \
  *   spec:/score/rbtree/req/perf-insert-random-89
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -3087,6 +3151,8 @@ static bool ScoreRbtreeReqPerfInsertRandom89_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfMinimum1 spec:/score/rbtree/req/perf-minimum-1
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -3142,6 +3208,8 @@ static bool ScoreRbtreeReqPerfMinimum1_Teardown_Wrap(
 
 /**
  * @defgroup ScoreRbtreeReqPerfMinimum13 spec:/score/rbtree/req/perf-minimum-13
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -3199,6 +3267,8 @@ static bool ScoreRbtreeReqPerfMinimum13_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfMinimum2 spec:/score/rbtree/req/perf-minimum-2
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -3255,6 +3325,8 @@ static bool ScoreRbtreeReqPerfMinimum2_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfMinimum233 \
  *   spec:/score/rbtree/req/perf-minimum-233
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -3314,6 +3386,8 @@ static bool ScoreRbtreeReqPerfMinimum233_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfMinimum3 spec:/score/rbtree/req/perf-minimum-3
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -3369,6 +3443,8 @@ static bool ScoreRbtreeReqPerfMinimum3_Teardown_Wrap(
 
 /**
  * @defgroup ScoreRbtreeReqPerfMinimum34 spec:/score/rbtree/req/perf-minimum-34
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -3426,6 +3502,8 @@ static bool ScoreRbtreeReqPerfMinimum34_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfMinimum5 spec:/score/rbtree/req/perf-minimum-5
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -3481,6 +3559,8 @@ static bool ScoreRbtreeReqPerfMinimum5_Teardown_Wrap(
 
 /**
  * @defgroup ScoreRbtreeReqPerfMinimum89 spec:/score/rbtree/req/perf-minimum-89
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -3539,6 +3619,8 @@ static bool ScoreRbtreeReqPerfMinimum89_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfReplace233 \
  *   spec:/score/rbtree/req/perf-replace-233
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -3626,6 +3708,8 @@ static bool ScoreRbtreeReqPerfReplace233_Teardown_Wrap(
 /**
  * @defgroup ScoreRbtreeReqPerfSuccessor233 \
  *   spec:/score/rbtree/req/perf-successor-233
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */

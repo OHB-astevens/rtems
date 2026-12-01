@@ -45,6 +45,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of isascii().
+ *
  * Each state of the value dimension provides a set of parameter values. The
  * action calls the function once for each value of the set. The sets hold the
  * bounds of the states and the limits of the type `int`. The test case is

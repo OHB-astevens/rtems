@@ -47,6 +47,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of memset().
+ *
  * The memory area lies in a buffer filled with a byte which differs from the
  * value to set. The long size runs the loop of four blocks twice.
  *

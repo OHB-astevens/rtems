@@ -45,6 +45,9 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of rtems_task_ident() and
+ *   RTEMS_WHO_AM_I.
+ *
  * @{
  */
 

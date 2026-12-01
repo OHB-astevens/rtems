@@ -47,6 +47,8 @@
  *
  * @ingroup TestsuitesValidationOneCpu0
  *
+ * @brief Tests the action requirement of rtems_semaphore_delete().
+ *
  * @{
  */
 

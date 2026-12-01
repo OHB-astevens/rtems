@@ -54,6 +54,8 @@
  * @ingroup TestsuitesValidation0
  * @ingroup TestsuitesValidationSysinit0
  *
+ * @brief Tests the action requirement of rtems_stack_checker_is_blown().
+ *
  * State Below of a stack which grows down uses a buffer in the stack frame of
  * the action. State Above of a stack which grows up uses the same buffer. The
  * action passes the buffer to a function which it calls. A local variable of

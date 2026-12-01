@@ -50,6 +50,8 @@
  *
  * @ingroup TestsuitesValidationHeap0
  *
+ * @brief Tests the action requirement of malloc_get_statistics().
+ *
  * @{
  */
 

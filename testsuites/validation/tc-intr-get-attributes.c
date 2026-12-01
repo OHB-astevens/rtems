@@ -46,6 +46,8 @@
  *
  * @ingroup TestsuitesValidationIntr
  *
+ * @brief Tests the action requirement of rtems_interrupt_get_attributes().
+ *
  * @{
  */
 

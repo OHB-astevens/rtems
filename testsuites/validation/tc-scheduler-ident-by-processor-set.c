@@ -48,6 +48,9 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of
+ *   rtems_scheduler_ident_by_processor_set().
+ *
  * @{
  */
 

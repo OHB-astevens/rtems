@@ -49,6 +49,8 @@
  *
  * @ingroup TestsuitesValidation0
  *
+ * @brief Tests the action requirement of calloc().
+ *
  * @{
  */
 

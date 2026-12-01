@@ -145,6 +145,8 @@ static T_fixture RtemsBarrierValPerf_Fixture = {
  * @defgroup RtemsBarrierReqPerfReleaseAuto \
  *   spec:/rtems/barrier/req/perf-release-auto
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -233,6 +235,8 @@ static void RtemsBarrierReqPerfReleaseAuto_Cleanup(
 /**
  * @defgroup RtemsBarrierReqPerfReleaseAutoOtherCpu \
  *   spec:/rtems/barrier/req/perf-release-auto-other-cpu
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -339,6 +343,8 @@ static void RtemsBarrierReqPerfReleaseAutoOtherCpu_Cleanup(
 /**
  * @defgroup RtemsBarrierReqPerfReleaseManual \
  *   spec:/rtems/barrier/req/perf-release-manual
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -451,6 +457,8 @@ static void RtemsBarrierReqPerfReleaseManual_Cleanup(
 /**
  * @defgroup RtemsBarrierReqPerfReleaseManualPreempt \
  *   spec:/rtems/barrier/req/perf-release-manual-preempt
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */

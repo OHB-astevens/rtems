@@ -44,6 +44,8 @@
  *
  * @ingroup TestsuitesValidationIntr
  *
+ * @brief Tests the action requirement of RTEMS_INTERRUPT_IS_REPLACE().
+ *
  * The test stores the result in an object of type int. A result other than
  * zero or one fails the comparison with true and false.
  *

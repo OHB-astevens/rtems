@@ -50,6 +50,8 @@
  *
  * @ingroup TestsuitesValidationRecord0
  *
+ * @brief Tests the action requirement of rtems_record_fetch().
+ *
  * The setup removes the uptime watchdog of each processor, so that only the
  * test produces items. The test produces the items of a processor through
  * rtems_record_prepare_critical() with the control of that processor. The data

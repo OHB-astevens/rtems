@@ -44,6 +44,8 @@
  * @defgroup RTEMSApplConfig Application Configuration Options
  *
  * @ingroup RTEMSAPI
+ *
+ * @brief This group contains the application configuration options.
  */
 
 /* Find related documentation with spec:/acfg/if/group-bdbuf */
@@ -54,8 +56,8 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the Block Device
- * Cache (bdbuf).
+ * @brief This section describes configuration options related to the Block
+ *   Device Cache (bdbuf).
  *
  * @{
  */
@@ -471,7 +473,8 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the Classic API.
+ * @brief This section describes configuration options related to the Classic
+ *   API.
  *
  * @{
  */
@@ -953,8 +956,8 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the Classic API
- * initialization task.
+ * @brief This section describes configuration options related to the Classic
+ *   API initialization task.
  *
  * @{
  */
@@ -1220,7 +1223,9 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the device drivers.
+ * @brief This section describes configuration options related to the device
+ *   drivers.
+ *
  * Note that network device drivers are not covered by the following options.
  *
  * @{
@@ -1931,7 +1936,8 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the event recording.
+ * @brief This section describes configuration options related to the event
+ *   recording.
  *
  * @{
  */
@@ -2096,12 +2102,13 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to adapting RTEMS
- * behavior to be aligned with the FACE Technical Standard. The FACE Technical
- * Standard is a product of the FACE Consortium which operates under the Open
- * Group. The FACE Consortium was founded by avionics organizations to improve
- * the portability of cockpit software across various platforms. It addresses
- * technical and business concerns.
+ * @brief This section describes configuration options related to adapting
+ *   RTEMS behavior to be aligned with the FACE Technical Standard.
+ *
+ * The FACE Technical Standard is a product of the FACE Consortium which
+ * operates under the Open Group. The FACE Consortium was founded by avionics
+ * organizations to improve the portability of cockpit software across various
+ * platforms. It addresses technical and business concerns.
  *
  * Most important from an RTEMS perspective, the FACE Technical Standard
  * defines four POSIX profiles: Security, Safety Base, Safety Extended, and the
@@ -2152,8 +2159,9 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to filesytems. By
- * default, the In-Memory Filesystem (IMFS) is used as the base filesystem
+ * @brief This section describes configuration options related to filesytems.
+ *
+ * By default, the In-Memory Filesystem (IMFS) is used as the base filesystem
  * (also known as root filesystem). In order to save some memory for your
  * application, you can disable the filesystem support with the @ref
  * CONFIGURE_APPLICATION_DISABLE_FILESYSTEM configuration option.
@@ -2968,7 +2976,7 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes general system configuration options.
+ * @brief This section describes general system configuration options.
  *
  * @{
  */
@@ -4139,7 +4147,8 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the idle tasks.
+ * @brief This section describes configuration options related to the idle
+ *   tasks.
  *
  * @{
  */
@@ -4331,8 +4340,9 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes multiprocessing related configuration options. The
- * options are only used if RTEMS was built when the multiprocessing build
+ * @brief This section describes multiprocessing related configuration options.
+ *
+ * The options are only used if RTEMS was built when the multiprocessing build
  * configuration option is enabled. The multiprocessing configuration is
  * distinct from the SMP configuration. Additionally, this class of
  * configuration options are only applicable if the configuration option @ref
@@ -4619,8 +4629,10 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the POSIX API. Most
- * POSIX API objects are available by default since RTEMS 5.1. The queued
+ * @brief This section describes configuration options related to the POSIX
+ *   API.
+ *
+ * Most POSIX API objects are available by default since RTEMS 5.1. The queued
  * signals and timers are only available if RTEMS was built with the enable
  * POSIX build configuration option.
  *
@@ -5088,8 +5100,8 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the POSIX
- * initialization thread.
+ * @brief This section describes configuration options related to the POSIX
+ *   initialization thread.
  *
  * @{
  */
@@ -5210,11 +5222,12 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to selecting a
- * scheduling algorithm for an application. A scheduler configuration is
- * optional and only necessary in very specific circumstances. A normal
- * application configuration does not need any of the configuration options
- * described in this section.
+ * @brief This section describes configuration options related to selecting a
+ *   scheduling algorithm for an application.
+ *
+ * A scheduler configuration is optional and only necessary in very specific
+ * circumstances. A normal application configuration does not need any of the
+ * configuration options described in this section.
  *
  * By default, the <a
  * href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#deterministic-priority-scheduler">Deterministic
@@ -5902,11 +5915,13 @@
  *
  * @ingroup RTEMSApplConfig
  *
- * This section describes configuration options related to the task stack
- * allocator. RTEMS allows the application or BSP to define its own allocation
- * and deallocation methods for task stacks. This can be used to place task
- * stacks in special areas of memory or to utilize a Memory Management Unit so
- * that stack overflows are detected in hardware.
+ * @brief This section describes configuration options related to the task
+ *   stack allocator.
+ *
+ * RTEMS allows the application or BSP to define its own allocation and
+ * deallocation methods for task stacks. This can be used to place task stacks
+ * in special areas of memory or to utilize a Memory Management Unit so that
+ * stack overflows are detected in hardware.
  *
  * @{
  */

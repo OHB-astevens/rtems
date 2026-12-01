@@ -46,6 +46,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of memcpy().
+ *
  * The source and the destination memory areas lie in two buffers. The test
  * fills both buffers with different patterns of distinct bytes before each
  * call. The source buffer stays unchanged, so the check compares against it.

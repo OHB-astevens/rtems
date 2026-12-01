@@ -57,6 +57,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of rtems_cpu_usage_report_with_plugin().
+ *
  * @{
  */
 

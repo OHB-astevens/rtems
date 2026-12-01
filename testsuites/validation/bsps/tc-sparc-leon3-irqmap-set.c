@@ -51,6 +51,8 @@
  *
  * @ingroup TestsuitesBspsValidationBsp0
  *
+ * @brief Tests the action requirement of leon3_irqmap_set().
+ *
  * @{
  */
 

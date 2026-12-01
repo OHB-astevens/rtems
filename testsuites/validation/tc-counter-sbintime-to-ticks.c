@@ -46,6 +46,8 @@
  *
  * @ingroup TestsuitesValidation0
  *
+ * @brief Tests the action requirement of rtems_counter_sbintime_to_ticks().
+ *
  * The test initializes the converter with the frequency of the variant. It
  * computes the limit of the variant from the frequency, independent of the
  * converter. It converts the signed binary time value of the variant and

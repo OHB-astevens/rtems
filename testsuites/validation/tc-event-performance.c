@@ -194,6 +194,8 @@ static T_fixture RtemsEventValPerf_Fixture = {
 /**
  * @defgroup RtemsEventReqPerfIsrPreempt spec:/rtems/event/req/perf-isr-preempt
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -251,6 +253,8 @@ static bool RtemsEventReqPerfIsrPreempt_Teardown_Wrap(
 
 /**
  * @defgroup RtemsEventReqPerfOther spec:/rtems/event/req/perf-other
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -325,6 +329,8 @@ static bool RtemsEventReqPerfOther_Teardown_Wrap(
 #if defined( RTEMS_SMP )
 /**
  * @defgroup RtemsEventReqPerfOtherCpu spec:/rtems/event/req/perf-other-cpu
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -403,6 +409,8 @@ static void RtemsEventReqPerfOtherCpu_Cleanup( RtemsEventValPerf_Context *ctx )
  * @defgroup RtemsEventReqPerfOtherNotSatisfied \
  *   spec:/rtems/event/req/perf-other-not-satisfied
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -462,6 +470,8 @@ static bool RtemsEventReqPerfOtherNotSatisfied_Teardown_Wrap(
 /**
  * @defgroup RtemsEventReqPerfOtherPreempt \
  *   spec:/rtems/event/req/perf-other-preempt
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */

@@ -46,6 +46,8 @@
  *
  * @ingroup TestsuitesValidation0
  *
+ * @brief Tests the action requirement of rtems_counter_initialize_converter().
+ *
  * The test sets the converter frequency to a value which no variant uses. It
  * then calls the directive with the frequency of the variant. It converts one
  * second in each direction, so a converter with another frequency gives

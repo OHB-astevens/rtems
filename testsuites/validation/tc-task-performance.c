@@ -207,6 +207,8 @@ static T_fixture RtemsTaskValPerf_Fixture = {
 /**
  * @defgroup RtemsTaskReqPerfConstruct spec:/rtems/task/req/perf-construct
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -263,6 +265,8 @@ static bool RtemsTaskReqPerfConstruct_Teardown_Wrap(
 
 /**
  * @defgroup RtemsTaskReqPerfRestart spec:/rtems/task/req/perf-restart
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -338,6 +342,8 @@ static void RtemsTaskReqPerfRestart_Cleanup( RtemsTaskValPerf_Context *ctx )
 /**
  * @defgroup RtemsTaskReqPerfRestartPreempt \
  *   spec:/rtems/task/req/perf-restart-preempt
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -423,6 +429,8 @@ static void RtemsTaskReqPerfRestartPreempt_Cleanup(
 /**
  * @defgroup RtemsTaskReqPerfRestartSelf spec:/rtems/task/req/perf-restart-self
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -502,6 +510,8 @@ static void RtemsTaskReqPerfRestartSelf_Cleanup(
 /**
  * @defgroup RtemsTaskReqPerfSetSchedulerMove \
  *   spec:/rtems/task/req/perf-set-scheduler-move
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -583,6 +593,8 @@ static void RtemsTaskReqPerfSetSchedulerMove_Cleanup( void )
  * @defgroup RtemsTaskReqPerfSetSchedulerNop \
  *   spec:/rtems/task/req/perf-set-scheduler-nop
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -644,6 +656,8 @@ static bool RtemsTaskReqPerfSetSchedulerNop_Teardown_Wrap(
 /**
  * @defgroup RtemsTaskReqPerfSetSchedulerOther \
  *   spec:/rtems/task/req/perf-set-scheduler-other
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -732,6 +746,8 @@ static void RtemsTaskReqPerfSetSchedulerOther_Cleanup(
 /**
  * @defgroup RtemsTaskReqPerfSetSchedulerPreempt \
  *   spec:/rtems/task/req/perf-set-scheduler-preempt
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */
@@ -853,6 +869,8 @@ static void RtemsTaskReqPerfSetSchedulerPreempt_Cleanup(
 /**
  * @defgroup RtemsTaskReqPerfStart spec:/rtems/task/req/perf-start
  *
+ * @brief This group contains the runtime measurement request.
+ *
  * @{
  */
 
@@ -929,6 +947,8 @@ static bool RtemsTaskReqPerfStart_Teardown_Wrap(
 /**
  * @defgroup RtemsTaskReqPerfStartPreempt \
  *   spec:/rtems/task/req/perf-start-preempt
+ *
+ * @brief This group contains the runtime measurement request.
  *
  * @{
  */

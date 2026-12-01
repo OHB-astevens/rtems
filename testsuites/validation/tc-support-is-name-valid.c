@@ -44,6 +44,8 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of rtems_is_name_valid().
+ *
  * @{
  */
 

@@ -48,6 +48,11 @@
  *
  * @ingroup TestsuitesValidationIntr
  *
+ * @brief Tests the action requirement of rtems_interrupt_entry_install(),
+ *   RTEMS_INTERRUPT_ENABLE, RTEMS_INTERRUPT_NO_ENABLE,
+ *   RTEMS_INTERRUPT_REPLACE, RTEMS_INTERRUPT_SHARED and
+ *   RTEMS_INTERRUPT_UNIQUE.
+ *
  * The test runs for one interrupt vector. The attributes of the interrupt
  * vector decide which states of CanEnable and CanRaise the test run reaches. A
  * read back of the enabled status after an arrangement decides which state of

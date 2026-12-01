@@ -47,6 +47,8 @@
  *
  * @ingroup TestsuitesValidationIntr
  *
+ * @brief Tests the action requirement of rtems_interrupt_set_affinity().
+ *
  * @{
  */
 

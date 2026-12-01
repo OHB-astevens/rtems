@@ -47,6 +47,9 @@
  * @ingroup TestsuitesValidationNoClock0
  * @ingroup TestsuitesValidationOneCpu0
  *
+ * @brief Tests the action requirement of rtems_task_set_priority() and
+ *   RTEMS_CURRENT_PRIORITY.
+ *
  * @{
  */
 

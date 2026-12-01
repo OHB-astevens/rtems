@@ -51,6 +51,8 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  *
+ * @brief Tests the action requirement of _Mutex_Acquire_timed().
+ *
  * @{
  */
 

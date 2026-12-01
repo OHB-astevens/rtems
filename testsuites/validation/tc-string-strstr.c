@@ -47,6 +47,8 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  *
+ * @brief Tests the action requirement of strstr().
+ *
  * Each variant builds a pair of strings and calls strstr() for it. For a
  * needle of up to three characters, and for a haystack of at most the needle
  * length plus one, a table provides the strings. The entries for a needle of
