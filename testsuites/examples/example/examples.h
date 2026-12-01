@@ -36,5 +36,7 @@
 /**
  * @defgroup Examples Examples
  *
+ * @ingroup RTEMSTestSuites
+ *
  * @brief This group contains examples.
  */
