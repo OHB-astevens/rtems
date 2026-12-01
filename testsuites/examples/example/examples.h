@@ -28,6 +28,8 @@
 /**
  * @file
  *
+ * @ingroup Examples
+ *
  * @brief This header file provides the group of the examples.
  */
 
