@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: BSD-2-Clause
+
+# Copyright (C) 2026 embedded brains GmbH & Co. KG
+
+# Prometheus carries the machinery of Olympos to the main branch of the
+# rtems.org repository.  The branch rtems.org/ci is that main branch plus the
+# overlay of eb/main.  The overlay consists of the top-level paths of eb/main
+# which the rtems.org repository does not have.  A pull request against
+# rtems.org/ci checks a merge request of the rtems.org repository.
+#
+# The GitHub Actions token cannot push a change of a file below
+# .github/workflows/.  Prometheus therefore keeps the workflow files of the
+# branch.  A maintainer pushes a change of them by hand, and the run fails
+# until the branch has the workflow files of eb/main.  A maintainer also
+# creates the branch.
+#
+# A push with the GitHub Actions token starts no workflow.  Prometheus starts
+# Olympos on rtems.org/ci by a manual run after each push.
+name: Prometheus
+on:
+  schedule:
+  - cron: '30 2 * * *'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  BRANCH: rtems.org/ci
+  UPSTREAM: https://github.com/RTEMS/rtems
+jobs:
+  prometheus:
+    name: Prometheus
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      # The manual run of Olympos needs 'actions: write'.
+      actions: write
+      contents: write
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        fetch-depth: 0
+    - name: Fetch the branches
+      id: fetch
+      run: |
+        git fetch --no-tags "${UPSTREAM}" main
+        upstream="$(git rev-parse FETCH_HEAD)"
+        echo "upstream=${upstream}" >>"${GITHUB_OUTPUT}"
+        if ! git rev-parse --verify --quiet "refs/remotes/origin/${BRANCH}" >/dev/null; then
+          {
+            echo '## Prometheus'
+            echo
+            echo "The branch \`${BRANCH}\` does not exist.  A maintainer creates it."
+          } >>"${GITHUB_STEP_SUMMARY}"
+          echo "::error::The branch ${BRANCH} does not exist."
+          exit 1
+        fi
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git checkout -B ci "origin/${BRANCH}"
+    - name: Merge the rtems.org repository
+      env:
+        UPSTREAM_HEAD: ${{ steps.fetch.outputs.upstream }}
+      run: |
+        count="$(git rev-list --count "${UPSTREAM_HEAD}" ^HEAD)"
+        if test "${count}" -eq 0; then
+          echo "${BRANCH} already contains ${UPSTREAM_HEAD}"
+          exit 0
+        fi
+        commits="${count} commits"
+        if test "${count}" -eq 1; then
+          commits='1 commit'
+        fi
+        message="${RUNNER_TEMP}/prometheus-merge.txt"
+        {
+          echo "Merge rtems.org main into ${BRANCH}"
+          echo
+          echo "Merge ${commits} of the rtems.org repository.  Prometheus"
+          echo "merges main of the rtems.org repository into ${BRANCH}"
+          echo 'once a day.'
+        } >"${message}"
+        if ! git merge --no-commit --no-ff "${UPSTREAM_HEAD}"; then
+          {
+            echo '## Prometheus'
+            echo
+            echo "The merge of rtems.org main into \`${BRANCH}\` conflicts."
+            echo "Resolve it locally.  \`${BRANCH}\` was not advanced."
+            echo
+            echo '```'
+            git diff --name-only --diff-filter=U
+            echo '```'
+          } >>"${GITHUB_STEP_SUMMARY}"
+          git merge --abort
+          exit 1
+        fi
+        git commit -F "${message}"
+        echo "Merged ${commits} of rtems.org main." >>"${GITHUB_STEP_SUMMARY}"
+    - name: Update the overlay
+      id: overlay
+      env:
+        UPSTREAM_HEAD: ${{ steps.fetch.outputs.upstream }}
+      run: |
+        upstream_paths="${RUNNER_TEMP}/upstream-paths.txt"
+        git ls-tree --name-only "${UPSTREAM_HEAD}" | sort >"${upstream_paths}"
+        overlay() {
+          git ls-tree --name-only "$1" | sort | comm -23 - "${upstream_paths}"
+        }
+        mapfile -t old < <(overlay HEAD)
+        mapfile -t new < <(overlay origin/eb/main)
+        for path in "${old[@]}"; do
+          if ! printf '%s\n' "${new[@]}" | grep -qxF -- "${path}"; then
+            git rm -r -q -- "${path}"
+          fi
+        done
+        git rm -r -q --ignore-unmatch -- "${new[@]}"
+        git checkout origin/eb/main -- "${new[@]}"
+        # The GitHub Actions token cannot push a change of a workflow file.
+        git rm -r -q --cached --ignore-unmatch -- .github/workflows
+        git checkout HEAD -- .github/workflows
+        if git diff --quiet HEAD origin/eb/main -- .github/workflows; then
+          echo 'stale=false' >>"${GITHUB_OUTPUT}"
+        else
+          echo 'stale=true' >>"${GITHUB_OUTPUT}"
+        fi
+        if git diff --cached --quiet; then
+          echo "The overlay of ${BRANCH} matches eb/main."
+          exit 0
+        fi
+        git commit -q -F - <<EOF
+        ci: Update the overlay of eb/main
+
+        The overlay of ${BRANCH} did not match eb/main.  Copy the
+        top-level paths of eb/main which the rtems.org repository does
+        not have.  The workflow files stay as they are.
+        EOF
+        echo 'Updated the overlay of eb/main.' >>"${GITHUB_STEP_SUMMARY}"
+    - name: Push
+      id: push
+      run: |
+        if test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/${BRANCH}")"; then
+          echo 'pushed=false' >>"${GITHUB_OUTPUT}"
+          echo "${BRANCH} is up to date."
+          exit 0
+        fi
+        # The push is not forced.  A rejected push means that someone else
+        # wrote the branch in the meantime.
+        git push origin "HEAD:refs/heads/${BRANCH}"
+        echo 'pushed=true' >>"${GITHUB_OUTPUT}"
+    - name: Run Olympos
+      if: ${{ steps.push.outputs.pushed == 'true' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh workflow run olympos.yml --ref "${BRANCH}"
+        echo "Started Olympos on \`${BRANCH}\`." >>"${GITHUB_STEP_SUMMARY}"
+    - name: Check the workflow files
+      if: ${{ steps.overlay.outputs.stale == 'true' }}
+      run: |
+        {
+          echo '## Prometheus'
+          echo
+          echo "The workflow files of \`${BRANCH}\` differ from eb/main."
+          echo 'A maintainer pushes them by hand:'
+          echo
+          echo '```'
+          echo "git checkout ${BRANCH}"
+          echo 'git checkout eb/main -- .github/workflows'
+          echo 'git commit -m "ci: Update the workflows of eb/main"'
+          echo '```'
+        } >>"${GITHUB_STEP_SUMMARY}"
+        echo "::error::The workflow files of ${BRANCH} differ from eb/main."
+        exit 1

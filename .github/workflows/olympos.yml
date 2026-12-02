@@ -8,10 +8,15 @@ on:
     branches:
     - eb/main
     - eb/qual
+    - rtems.org/ci
   pull_request:
     branches:
     - eb/main
     - eb/qual
+    # The branch is the main branch of the rtems.org repository plus the
+    # overlay of eb/main.  A pull request against it checks a merge request
+    # of the rtems.org repository.
+    - rtems.org/ci
     # A change of the base is an edit of the pull request.
     types:
     - opened
@@ -31,7 +36,9 @@ env:
   # it targets.
   BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
   # A push writes the build, test log and workspace entries of its branch.
-  SAVE_BRANCH_CACHE: ${{ github.event_name == 'push' }}
+  # Prometheus advances rtems.org/ci with the GitHub Actions token, so the
+  # branch receives no push event and gets a manual run instead.
+  SAVE_BRANCH_CACHE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/rtems.org/ci') }}
   # Only a push or a manual run on eb/main writes the uv and tools packages.
   # A manual run cancels the push run of the same branch.
   SAVE_CACHE: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/eb/main' }}
@@ -277,7 +284,8 @@ jobs:
     needs: [argos, hephaistos]
     # Run whenever the toolchain of the package exists.  A toolchain failure
     # for an unrelated architecture must not hide a package test regression.
-    if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') && needs.hephaistos.result != 'cancelled' }}
+    # The branch rtems.org/ci holds no specification, so it has no package.
+    if: ${{ !cancelled() && (needs.argos.result == 'success' || github.event_name != 'pull_request') && needs.hephaistos.result != 'cancelled' && (github.event.pull_request.base.ref || github.ref_name) != 'rtems.org/ci' }}
     runs-on: ubuntu-24.04
     permissions:
       # The save of a cache entry deletes the entry which it replaces.
